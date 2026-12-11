@@ -1,0 +1,7 @@
+build/
+packaging/arch/*.tar.gz
+packaging/arch/*.pkg.tar.*
+packaging/arch/pkg/
+packaging/arch/src/
+__pycache__/
+build-appimage/
