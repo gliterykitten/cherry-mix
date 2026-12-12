@@ -1,0 +1,42 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Horizontal level meter with peak hold (value/peak 0..1): a rounded pink
+// bar, the held peak as a slim line inside it. Three plain rectangles, so it
+// is cheap to redraw at meter rate.
+import QtQuick
+import ".."
+
+Item {
+    id: m
+    property real value: 0
+    property real peak: 0
+    property real clipAt: 60 / 66     // 0 dBFS on the -60..+6 scale
+    implicitWidth: 200
+    implicitHeight: 7
+    // The level arrives 30 times a second. With "Fluid" meter updates the
+    // bar glides to each new value over one update interval, so it moves at
+    // the screen's frame rate instead of in 30 steps (about twice the
+    // drawing work, so it is a choice, not the default). Only the drawing is
+    // smoothed: the audio and its timing are untouched.
+    property real drawn: Math.max(0, Math.min(1, m.value))
+    Behavior on drawn {
+        enabled: Theme.motionScale > 0 && bm.prefs.meterRate === "fluid"
+        NumberAnimation { duration: 33; easing.type: Easing.Linear }
+    }
+    Rectangle { anchors.fill: parent; radius: height / 2; color: Theme.trackBg }
+    Rectangle {
+        width: parent.width * m.drawn; height: parent.height; radius: height / 2
+        visible: width > 0.5
+        gradient: Gradient {
+            orientation: Gradient.Horizontal
+            GradientStop { position: 0; color: Theme.baby }
+            GradientStop { position: 0.5; color: Theme.pink }
+            GradientStop { position: 1; color: m.value >= m.clipAt ? Theme.rose : Theme.hot }
+        }
+    }
+    Rectangle {
+        visible: m.peak > 0.01
+        x: Math.max(1, Math.min(parent.width - 3, parent.width * m.peak - 1)); width: 2
+        height: Math.max(2, parent.height - 2); y: 1; radius: 1
+        color: m.peak >= m.clipAt ? Theme.rose : Theme.alpha(Theme.roseText, 0.6)
+    }
+}
