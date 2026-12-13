@@ -57,8 +57,8 @@ Item {
         property string emptyText
         width: parent.width
         spacing: 8
-        Text { text: sec.title; color: Theme.textSoft; font.family: Theme.font; font.pixelSize: Theme.fsTiny
-               font.weight: Font.Bold; font.letterSpacing: 0.9 }
+        Text { text: sec.title; color: Theme.textSoft; font.family: Theme.font; font.pixelSize: Theme.fsSmall
+               font.weight: Font.DemiBold }
         Text { width: parent.width; text: sec.hint; wrapMode: Text.WordWrap; color: Theme.textDim
                font.family: Theme.font; font.pixelSize: Theme.fsTiny }
         Repeater {
@@ -91,14 +91,14 @@ Item {
         width: parent.width
         spacing: 22
         Section {
-            title: "PLAYING"
+            title: "Playing"
             hint: "Send each app to a Cherry app channel — e.g. Discord → Voice Chat, Spotify → Music, games → Desktop."
             apps: bm.playbackApps
             targets: bm.playbackTargets
             emptyText: "No apps are playing sound right now. Start some music and it hops in here."
         }
         Section {
-            title: "RECORDING"
+            title: "Recording"
             hint: "Point apps that use a microphone at a Cherry virtual mic — e.g. OBS → Stream Mic, Discord → Chat Mic."
             apps: bm.recordingApps
             targets: bm.recordingTargets

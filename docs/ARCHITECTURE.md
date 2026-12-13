@@ -131,9 +131,13 @@ The app was called BunnyMix. Everything a person sees says Cherry: the window ti
 
 Everything is set in **Rubik** (bundled, SIL OFL), the typeface of the settings
 app the layout takes after: slightly rounded, with a large x-height, so it stays
-readable at small sizes. The scale lives in `Theme.qml` and pages use only these
+readable at small sizes. Since 1.0.1 labels are in sentence case, without
+letter-spaced capitals. The scale lives in `Theme.qml` and pages use only these
 tokens, never raw pixel sizes. Cherry moved every step up by one pixel from the
-earlier, denser scale, for easier reading at the same layout:
+earlier, denser scale, for easier reading at the same layout. The sizes below
+are logical pixels: since 1.0.1 the whole interface is drawn at 125 % by
+default (General → Appearance → Interface size: 100 / 125 / 150 / 175 %, via
+Qt's scale factor), so body text is about 16 px on screen at the default:
 
 | Token | px | Used for | Weight |
 |---|---|---|---|
@@ -143,8 +147,8 @@ earlier, denser scale, for easier reading at the same layout:
 | `fsCard` | 14 | card titles | SemiBold |
 | `fs` | 13 | body text, row titles, buttons | Regular / Medium |
 | `fsSmall` | 12 | descriptions | Regular |
-| `fsTiny` | 11 | captions, small controls | Medium |
-| `fsMicro` | 10 | capital labels, letter-spaced 0.9 | Bold |
+| `fsTiny` | 12 | captions, small controls | Medium |
+| `fsMicro` | 11 | the smallest labels (sentence case since 1.0.1) | SemiBold |
 
 Nothing is heavier than Bold, and Bold is kept for tiny capitals and figures;
 selected items step up one weight instead of turning bold. Sizes: 12 px card
@@ -228,7 +232,7 @@ A mixer window is often left open all day, so an idle Cherry must not keep drawi
 
 ### Decision: Qt's software renderer when there is no GPU
 
-Qt Quick renders with OpenGL/Vulkan by default. Without a GPU (VMs, some containers, broken drivers), Mesa emulates the GPU on the CPU (llvmpipe) and every frame repaints the whole window: measured here, 256 % CPU with meters moving and 293 MB RSS. Qt's own software renderer repaints only the changed parts and does not load the GPU driver stack: 32 % CPU and 103 MB for the same scene (details in [PERFORMANCE.md](PERFORMANCE.md)). So `--renderer auto` (the default, also Settings → Performance → Renderer) picks the software renderer when there is no GPU render node (`/dev/dri/renderD*`), and Qt's hardware renderer otherwise. `--renderer gpu|software`, `BM_RENDERER`, or Qt's own `QT_QUICK_BACKEND` override it. The UI uses nothing the software renderer lacks (no shader effects, no `Shape`, no layers), and both produce the same picture.
+Qt Quick renders with OpenGL/Vulkan by default. Without a GPU (VMs, some containers, broken drivers), Mesa emulates the GPU on the CPU (llvmpipe) and every frame repaints the whole window: measured here, 256 % CPU with meters moving and 293 MB RSS. Qt's own software renderer repaints only the changed parts and does not load the GPU driver stack: 32 % CPU and 103 MB for the same scene (details in [PERFORMANCE.md](PERFORMANCE.md)). So `--renderer auto` (the default, also Settings → Performance → Renderer) always picks the software renderer. Since 1.0.1 that includes machines with a GPU: on a real desktop (Hyprland) Qt's OpenGL path showed only a white window, while the software renderer worked, and the software renderer is what every test runs. `--renderer gpu|software`, `BM_RENDERER`, or Qt's own `QT_QUICK_BACKEND` override it. The UI uses nothing the software renderer lacks (no shader effects, no `Shape`, no layers), and both produce the same picture.
 
 ## Why not JUCE?
 

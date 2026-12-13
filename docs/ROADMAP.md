@@ -210,6 +210,14 @@ Future idea: RNNoise needs 480-sample frames, which costs 10 ms of framing delay
 - Tests: `test_controller` (settings schema and validation, defaults not written, survive profile loads, resets and restarts, notification filtering, the autostart file, buffer size limits, both windows' visibility), `run_e2e_nav.py` (Settings opens the window; at two main-window sizes a real click on each of the four groups, checking that it is marked and every open group lists exactly its pages under it, then on each of its pages; folding and unfolding a group while the others stay open; the pinned About row; a group reopens on its last page; Ctrl+Page Down, Alt+Down and Ctrl+1; search, a click on a result and Escape ending it; every switch on screen within 250 ms; Escape closes the window, Ctrl+, reopens it on the last page, and real clicks on a theme tile and a notification switch change `state.json`). The restart hand-over was checked by hand: the new process waits for the old instance lock, then takes it.
 - 🔍 To verify on CachyOS: the settings window under KWin and Hyprland (placement, focus, blur with translucency), "Launch at login" on a real session, and the renderer switch on a real GPU.
 
+### Cherry 1.0.1: no more white window, bigger interface, calmer labels ✅
+
+- **Calmer labels**: the letter-spaced ALL-CAPS labels (group names, "INPUT LEVEL", knob labels like "THRESH") are now sentence case with full words ("Threshold"). The typeface stays Rubik.
+
+- **Interface size** (General → Appearance): 100 / 125 / 150 / 175 %, default 125 %. It sets Qt's scale factor before the window opens, so text, controls and spacing grow together and nothing is clipped (many rows have fixed heights, so scaling only the fonts would cut text off). Changes apply after "Restart Cherry". A `QT_SCALE_FACTOR` set by the user still wins. The window's default and minimum size are capped to the screen's free area. Tested by `tests/e2e/run_e2e_uisize.py`.
+
+- On a real desktop with a GPU, Cherry 1.0.0 opened as a blank white window: Qt's OpenGL renderer failed there, while `--renderer software` worked. **Automatic** now always uses the software renderer (it repaints only what changed, and every test runs with it); GPU stays as an explicit choice in Application → Performance.
+
 ### Cherry 1.0.0: stable release, measured voice presets ✅
 
 - First stable release (1.0.0, no pre-release label).

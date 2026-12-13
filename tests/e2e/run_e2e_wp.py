@@ -241,7 +241,11 @@ def main():
         if loud.sum() > FS:
             i0, i1 = np.argmax(loud), len(loud) - np.argmax(loud[::-1])
             seg = x[i0 + FS // 2:i1 - FS // 2]
-            lvl = tone_level_db(seg, 997)
+            # Median over 200 ms blocks: if WirePlumber moves the stream while it
+            # plays, the short gap of the move must not pull the level down.
+            blk = FS // 5
+            lvls = [tone_level_db(seg[k:k + blk], 997) for k in range(0, len(seg) - blk + 1, blk)]
+            lvl = float(np.median(lvls)) if lvls else tone_level_db(seg, 997)
             check(abs(lvl + 12.04) < 0.5, f"tone on the headset at {lvl:.2f} dBFS (want -12.04)")
         else:
             check(False, "tone reached the headset through Cherry Music -> A1")

@@ -73,9 +73,9 @@ QtObject {
 
     // ---- type (px). One family, Rubik: slightly rounded, with a large
     // x-height, so it stays readable at the small sizes a dense window needs.
+    // Labels are in sentence case, without letter-spaced capitals.
     // Weights: Regular for text, Medium for labels and row titles, SemiBold for
-    // titles and the selected item. Nothing heavier than Bold, and Bold only
-    // for tiny capitals and numbers that must stand out.
+    // titles and the selected item.
     readonly property string font: "Rubik"
     readonly property string display: font
     readonly property int fsHero: 21       // the greeting and the welcome screen
@@ -84,8 +84,8 @@ QtObject {
     readonly property int fsCard: 14       // card titles
     readonly property int fs: 13           // body, row titles, buttons
     readonly property int fsSmall: 12      // descriptions
-    readonly property int fsTiny: 11       // captions, small controls
-    readonly property int fsMicro: 10      // capital labels (letter-spaced)
+    readonly property int fsTiny: 12       // captions, small controls (as big as descriptions since 1.0.1)
+    readonly property int fsMicro: 11      // the smallest labels
 
     // ---- shape & spacing
     readonly property int radius: 12

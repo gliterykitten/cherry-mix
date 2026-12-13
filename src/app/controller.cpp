@@ -397,6 +397,8 @@ const std::vector<PrefSpec>& prefSpecs() {
   static const std::vector<PrefSpec> specs = {
       // appearance
       {"theme", 'c', "blush", {"blush", "sakura", "rose"}},
+      // interface size: normal 100 %, large 125 %, larger 150 %, largest 175 %
+      {"uiSize", 'c', "large", {"normal", "large", "larger", "largest"}},
       {"decorations", 'b', "true", {}},
       {"translucent", 'b', "true", {}},
       {"motion", 'c', "full", {"full", "reduced", "off"}},

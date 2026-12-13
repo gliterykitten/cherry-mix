@@ -16,7 +16,7 @@ Page {
             Column {
                 anchors.verticalCenter: parent.verticalCenter
                 spacing: 4
-                Text { text: "Cherry"; color: Theme.plum; font.family: Theme.display; font.pixelSize: Theme.fsHero; font.weight: Font.DemiBold; font.letterSpacing: 0.6 }
+                Text { text: "Cherry"; color: Theme.plum; font.family: Theme.display; font.pixelSize: Theme.fsHero; font.weight: Font.DemiBold }
                 Text { text: "Version " + bm.version + "  ·  PipeWire mixer and voice studio for Linux"
                        color: Theme.roseText; font.family: Theme.font; font.pixelSize: Theme.fsSmall + 1; font.weight: Font.DemiBold }
             }

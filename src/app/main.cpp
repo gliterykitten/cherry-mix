@@ -14,6 +14,9 @@
 #include <QThread>
 #include <QTimer>
 #include <cstdio>
+#include <cstdlib>
+#include <fstream>
+#include <nlohmann/json.hpp>
 
 #include "controller.h"
 #include "mic_visualizer.h"
@@ -54,17 +57,37 @@ class ExposureWatch : public QObject {
 }  // namespace
 
 namespace {
-/// "auto": without a GPU render node (/dev/dri/renderD*), OpenGL would be
-/// emulated on the CPU (Mesa llvmpipe), redrawing the whole window for every
-/// meter update. Qt's software renderer only repaints what changed and uses a
-/// third of the memory there (see docs/PERFORMANCE.md). With a GPU, keep Qt's
-/// default hardware renderer. QT_QUICK_BACKEND, if set, always wins.
+/// "auto" is Qt's software renderer. Cherry's window is flat 2D, and the
+/// software renderer only repaints what changed (see docs/PERFORMANCE.md).
+/// It also works the same on every machine: Qt's OpenGL path left some
+/// setups (GPU drivers on Wayland) with a blank white window. "gpu" stays
+/// available as an explicit choice. QT_QUICK_BACKEND, if set, always wins.
 QString pickRenderer(const QString& requested) {
   if (!qEnvironmentVariableIsEmpty("QT_QUICK_BACKEND") || !qEnvironmentVariableIsEmpty("QSG_RHI_BACKEND"))
     return QStringLiteral("environment");
-  if (requested == QLatin1String("software") || requested == QLatin1String("gpu")) return requested;
-  const bool gpu = !QDir(QStringLiteral("/dev/dri")).entryList({QStringLiteral("renderD*")}, QDir::System).isEmpty();
-  return gpu ? QStringLiteral("gpu") : QStringLiteral("software");
+  if (requested == QLatin1String("gpu")) return requested;
+  return QStringLiteral("software");
+}
+}  // namespace
+
+namespace {
+/// The "Interface size" pref, read from the saved state before Qt starts:
+/// QT_SCALE_FACTOR only takes effect when set before QGuiApplication.
+std::string savedUiSize() {
+  std::ifstream f(bm::statePath());
+  if (!f) return "large";
+  const auto j = nlohmann::json::parse(f, nullptr, false);
+  if (j.is_discarded()) return "large";
+  const auto* ui = j.contains("ui") ? &j["ui"] : nullptr;
+  if (!ui || !ui->contains("prefs") || !(*ui)["prefs"].contains("uiSize")) return "large";
+  const auto& v = (*ui)["prefs"]["uiSize"];
+  return v.is_string() ? v.get<std::string>() : "large";
+}
+const char* uiScaleFor(const std::string& size) {
+  if (size == "normal") return "1";
+  if (size == "larger") return "1.5";
+  if (size == "largest") return "1.75";
+  return "1.25";   // "large", the default
 }
 }  // namespace
 
@@ -72,6 +95,15 @@ int main(int argc, char** argv) {
   // X11 window class "cherry" (as StartupWMClass in cherry.desktop), whatever the
   // binary is called: bunnymix, the cherry link, or AppRun inside the AppImage.
   if (qEnvironmentVariableIsEmpty("RESOURCE_NAME")) qputenv("RESOURCE_NAME", "cherry");
+  // Interface size: scale the whole UI (text, controls and spacing together, so
+  // nothing gets clipped). A QT_SCALE_FACTOR set by the user wins; one we set
+  // ourselves (BM_UI_SCALE marks it, e.g. inherited across "Restart Cherry")
+  // is recomputed from the pref.
+  const std::string uiSize = savedUiSize();
+  if (qEnvironmentVariableIsEmpty("QT_SCALE_FACTOR") || !qEnvironmentVariableIsEmpty("BM_UI_SCALE")) {
+    qputenv("QT_SCALE_FACTOR", uiScaleFor(uiSize));
+    qputenv("BM_UI_SCALE", "1");
+  }
   QGuiApplication app(argc, argv);
   // The app is called Cherry; "bunnymix" stays as the internal name (binary,
   // config folder, PipeWire node names), so existing setups keep working.
@@ -156,6 +188,7 @@ int main(int argc, char** argv) {
   const QString rend = pickRenderer(wanted);
   if (rend == QLatin1String("software")) QQuickWindow::setGraphicsApi(QSGRendererInterface::Software);
   controller.setRenderer(rend, controller.pref(QStringLiteral("renderer")).toString());
+  controller.setUiSizeAtStart(QString::fromStdString(uiSize));
   qInfo("cherry: renderer %s", qPrintable(rend));
 
   // Start page: --page (or --settings-page), else General > Open on.

@@ -70,8 +70,8 @@ Page {
             width: parent.width; columns: n; columnSpacing: 28; rowSpacing: 8
             Column {
                 width: (vg.width - (vg.n - 1) * 28) / vg.n; spacing: 8
-                Text { text: "APPS PLAY INTO"; color: Theme.textFaint; font.family: Theme.font; font.pixelSize: Theme.fsMicro
-                       font.weight: Font.Bold; font.letterSpacing: 0.9 }
+                Text { text: "Apps play into"; color: Theme.textFaint; font.family: Theme.font; font.pixelSize: Theme.fsTiny
+                       font.weight: Font.DemiBold }
                 Repeater {
                     model: bm.virtualCount
                     Rectangle {
@@ -90,8 +90,8 @@ Page {
             }
             Column {
                 width: (vg.width - (vg.n - 1) * 28) / vg.n; spacing: 8
-                Text { text: "APPS RECORD FROM"; color: Theme.textFaint; font.family: Theme.font; font.pixelSize: Theme.fsMicro
-                       font.weight: Font.Bold; font.letterSpacing: 0.9 }
+                Text { text: "Apps record from"; color: Theme.textFaint; font.family: Theme.font; font.pixelSize: Theme.fsTiny
+                       font.weight: Font.DemiBold }
                 Repeater {
                     model: bm.bCount
                     Rectangle {

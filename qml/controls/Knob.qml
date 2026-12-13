@@ -101,7 +101,6 @@ Item {
         text: knob.hot ? knob.format(knob.value) : knob.label
         color: knob.hot ? Theme.text : Theme.textSoft
         font.family: Theme.font; font.pixelSize: Theme.fsTiny; font.weight: knob.hot ? Font.DemiBold : Font.Medium
-        font.letterSpacing: knob.hot ? 0 : 0.5
     }
     Text {
         anchors.top: readout.bottom; anchors.topMargin: 1

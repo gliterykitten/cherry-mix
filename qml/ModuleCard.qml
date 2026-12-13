@@ -23,34 +23,34 @@ Rectangle {
         pct: function(v) { return Math.round(v * 100) + "%" }
     })
     readonly property var specs: ({
-        highpass: [ { k: "freq", l: "FREQ", from: 20, to: 400, log: true, f: "hz", d: 80 } ],
-        denoise: [ { k: "reductionDb", l: "AMOUNT", from: 6, to: 80, f: "db0", d: 30 },
-                   { k: "vadThreshold", l: "VOICE GATE", from: 0, to: 0.95, f: "pct", d: 0 } ],
-        gate: [ { k: "thresholdDb", l: "THRESH", from: -90, to: 0, f: "db", d: -50 },
-                { k: "rangeDb", l: "RANGE", from: -90, to: 0, f: "db0", d: -80 },
-                { k: "holdMs", l: "HOLD", from: 0, to: 1000, f: "ms", d: 150 },
-                { k: "releaseMs", l: "RELEASE", from: 5, to: 2000, log: true, f: "ms", d: 250 } ],
-        expander: [ { k: "thresholdDb", l: "THRESH", from: -90, to: 0, f: "db", d: -45 },
-                    { k: "ratio", l: "RATIO", from: 1, to: 8, f: "ratio", d: 2 },
-                    { k: "rangeDb", l: "RANGE", from: -60, to: 0, f: "db0", d: -30 },
-                    { k: "releaseMs", l: "RELEASE", from: 10, to: 1000, log: true, f: "ms", d: 120 } ],
-        agc: [ { k: "targetDb", l: "TARGET", from: -40, to: -6, f: "db0", d: -20 },
-               { k: "maxGainDb", l: "MAX GAIN", from: 0, to: 30, f: "db0", d: 18 },
-               { k: "freezeBelowDb", l: "IGNORE <", from: -80, to: -30, f: "db0", d: -55 } ],
-        deesser: [ { k: "freq", l: "FREQ", from: 3000, to: 12000, log: true, f: "hz", d: 7000 },
-                   { k: "thresholdDb", l: "THRESH", from: -60, to: 0, f: "db", d: -34 },
-                   { k: "maxReductionDb", l: "DEPTH", from: 0, to: 24, f: "db0", d: 10 } ],
-        compressor: [ { k: "thresholdDb", l: "THRESH", from: -60, to: 0, f: "db", d: -18 },
-                      { k: "ratio", l: "RATIO", from: 1, to: 20, log: true, f: "ratio", d: 3 },
-                      { k: "attackMs", l: "ATTACK", from: 0.1, to: 100, log: true, f: "ms", d: 8 },
-                      { k: "releaseMs", l: "RELEASE", from: 10, to: 1000, log: true, f: "ms", d: 120 },
-                      { k: "makeupDb", l: "MAKEUP", from: 0, to: 24, f: "db", d: 0 } ],
-        reverb: [ { k: "size", l: "SIZE", from: 0, to: 1, f: "pct", d: 0.5 },
-                  { k: "damping", l: "DAMP", from: 0, to: 1, f: "pct", d: 0.5 },
-                  { k: "predelayMs", l: "PRE", from: 0, to: 100, f: "ms", d: 12 },
-                  { k: "mix", l: "MIX", from: 0, to: 1, f: "pct", d: 0.15 } ],
-        limiter: [ { k: "ceilingDb", l: "CEILING", from: -24, to: 0, f: "db", d: -1 },
-                   { k: "releaseMs", l: "RELEASE", from: 5, to: 500, log: true, f: "ms", d: 80 } ]
+        highpass: [ { k: "freq", l: "Freq", from: 20, to: 400, log: true, f: "hz", d: 80 } ],
+        denoise: [ { k: "reductionDb", l: "Amount", from: 6, to: 80, f: "db0", d: 30 },
+                   { k: "vadThreshold", l: "Voice gate", from: 0, to: 0.95, f: "pct", d: 0 } ],
+        gate: [ { k: "thresholdDb", l: "Threshold", from: -90, to: 0, f: "db", d: -50 },
+                { k: "rangeDb", l: "Range", from: -90, to: 0, f: "db0", d: -80 },
+                { k: "holdMs", l: "Hold", from: 0, to: 1000, f: "ms", d: 150 },
+                { k: "releaseMs", l: "Release", from: 5, to: 2000, log: true, f: "ms", d: 250 } ],
+        expander: [ { k: "thresholdDb", l: "Threshold", from: -90, to: 0, f: "db", d: -45 },
+                    { k: "ratio", l: "Ratio", from: 1, to: 8, f: "ratio", d: 2 },
+                    { k: "rangeDb", l: "Range", from: -60, to: 0, f: "db0", d: -30 },
+                    { k: "releaseMs", l: "Release", from: 10, to: 1000, log: true, f: "ms", d: 120 } ],
+        agc: [ { k: "targetDb", l: "Target", from: -40, to: -6, f: "db0", d: -20 },
+               { k: "maxGainDb", l: "Max gain", from: 0, to: 30, f: "db0", d: 18 },
+               { k: "freezeBelowDb", l: "Ignore below", from: -80, to: -30, f: "db0", d: -55 } ],
+        deesser: [ { k: "freq", l: "Freq", from: 3000, to: 12000, log: true, f: "hz", d: 7000 },
+                   { k: "thresholdDb", l: "Threshold", from: -60, to: 0, f: "db", d: -34 },
+                   { k: "maxReductionDb", l: "Depth", from: 0, to: 24, f: "db0", d: 10 } ],
+        compressor: [ { k: "thresholdDb", l: "Threshold", from: -60, to: 0, f: "db", d: -18 },
+                      { k: "ratio", l: "Ratio", from: 1, to: 20, log: true, f: "ratio", d: 3 },
+                      { k: "attackMs", l: "Attack", from: 0.1, to: 100, log: true, f: "ms", d: 8 },
+                      { k: "releaseMs", l: "Release", from: 10, to: 1000, log: true, f: "ms", d: 120 },
+                      { k: "makeupDb", l: "Makeup", from: 0, to: 24, f: "db", d: 0 } ],
+        reverb: [ { k: "size", l: "Size", from: 0, to: 1, f: "pct", d: 0.5 },
+                  { k: "damping", l: "Damping", from: 0, to: 1, f: "pct", d: 0.5 },
+                  { k: "predelayMs", l: "Pre-delay", from: 0, to: 100, f: "ms", d: 12 },
+                  { k: "mix", l: "Mix", from: 0, to: 1, f: "pct", d: 0.15 } ],
+        limiter: [ { k: "ceilingDb", l: "Ceiling", from: -24, to: 0, f: "db", d: -1 },
+                   { k: "releaseMs", l: "Release", from: 5, to: 500, log: true, f: "ms", d: 80 } ]
     })
     readonly property var knobs: specs[moduleId] || []
     readonly property bool isEq: moduleId === "eq"
@@ -273,7 +273,7 @@ Rectangle {
                 anchors.centerIn: parent
                 text: mc.vizLabel
                 color: Theme.textDim
-                font.family: Theme.font; font.pixelSize: Theme.fsMicro; font.weight: Font.Medium; font.letterSpacing: 0.6
+                font.family: Theme.font; font.pixelSize: Theme.fsTiny; font.weight: Font.Medium
             }
         }
     }

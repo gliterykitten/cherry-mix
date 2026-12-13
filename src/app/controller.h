@@ -82,6 +82,7 @@ class Controller : public QObject {
   // The Performance > Renderer setting as it was when Cherry started (a
   // change needs a restart).
   Q_PROPERTY(QString rendererChoiceAtStart READ rendererChoiceAtStart CONSTANT)
+  Q_PROPERTY(QString uiSizeAtStart READ uiSizeAtStart CONSTANT)
   // The buffer size the engine asks PipeWire for (samples), see setQuantum().
   Q_PROPERTY(int requestedQuantum READ requestedQuantum NOTIFY paramsChanged)
   // Telemetry of the selected strip, sampled once per meter tick (one map
@@ -170,6 +171,9 @@ class Controller : public QObject {
     rendererChoice_ = choice;
   }
   QString rendererChoiceAtStart() const { return rendererChoice_; }
+  /// Interface size this process started with (QT_SCALE_FACTOR is read once).
+  void setUiSizeAtStart(const QString& s) { uiSizeAtStart_ = s; }
+  QString uiSizeAtStart() const { return uiSizeAtStart_; }
   int requestedQuantum() const { return s_.quantum; }
   /// Buffer size (64..2048 samples, power of two); restarts the engine.
   Q_INVOKABLE bool setQuantum(int samples);
@@ -294,6 +298,7 @@ class Controller : public QObject {
   QVariantMap prefsCache_;
   QString renderer_ = QStringLiteral("gpu");
   QString rendererChoice_ = QStringLiteral("auto");
+  QString uiSizeAtStart_ = QStringLiteral("large");
   double lastCpuS_ = -1, lastWallS_ = 0;
   bool lightMeters_ = false;   // pref meterRate == "light": redraw at 15 Hz
   bool micBarOn_ = true;       // pref micBar

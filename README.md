@@ -62,22 +62,22 @@ Cherry needs a Linux desktop running **PipeWire**, which is the default on Arch,
 
 ### Option A: AppImage (any distro, recommended)
 
-**1. Download** `Cherry-1.0.0-x86_64.AppImage` from the [latest release](https://github.com/gliterykitten/cherry-mix/releases/latest), or in a terminal:
+**1. Download** `Cherry-1.0.1-x86_64.AppImage` from the [latest release](https://github.com/gliterykitten/cherry-mix/releases/latest), or in a terminal:
 
 ```bash
-curl -LO https://github.com/gliterykitten/cherry-mix/releases/latest/download/Cherry-1.0.0-x86_64.AppImage
+curl -LO https://github.com/gliterykitten/cherry-mix/releases/latest/download/Cherry-1.0.1-x86_64.AppImage
 ```
 
 **2. Make it executable:**
 
 ```bash
-chmod +x Cherry-1.0.0-x86_64.AppImage
+chmod +x Cherry-1.0.1-x86_64.AppImage
 ```
 
 **3. Add it to your app menu and start it:**
 
 ```bash
-./Cherry-1.0.0-x86_64.AppImage --install-menu-entry
+./Cherry-1.0.1-x86_64.AppImage --install-menu-entry
 ```
 
 From now on, open **Cherry** from your app launcher like any other app. You can also add or remove the menu entry inside Cherry, under **General → General → App menu**. If you move the AppImage, open it once from the new place and the menu entry follows it.
@@ -156,6 +156,8 @@ Under **General → General → Profiles**, save the setup as a profile ("Stream
 
 ### Tips
 
+- Text too small or too big? **General → Appearance → Interface size** (100–175 %), then click **Restart Cherry**.
+
 - Double-click a slider to reset it. Click anywhere on a slider to jump there; hold Shift for fine control.
 - On the Equalizer, drag a dot left and right for frequency, up and down for gain, and use the mouse wheel for width.
 - Keyboard: Ctrl+1 to Ctrl+4 pick a group, Ctrl+F searches every setting, Ctrl+Q quits.
@@ -189,6 +191,8 @@ The background engine uses the setup saved by the window. Only one of the two ca
 | Moving apps between devices doesn't work | Install `wireplumber` |
 | *fusermount not found* when starting the AppImage | Install `fuse3` |
 | Cherry isn't in the app menu after `--install-menu-entry` | Some launchers rescan only at login: log out and back in |
+| Text is too small or too big | **General → Appearance → Interface size**, then **Restart Cherry** |
+| The window is blank or white | Start it with `--renderer software` and set **Application → Performance → Renderer** to Automatic or Software |
 
 ## Features
 
@@ -200,6 +204,7 @@ The background engine uses the setup saved by the window. Only one of the two ca
 - **Profiles** for different setups.
 - **Hot-plug**: devices are re-linked automatically when you unplug them and plug them back in.
 - **Live mic bar**: waveform or spectrum of your real mic signal, raw or after processing.
+- **Readable at any size**: General → Appearance → Interface size scales the whole window to 100, 125 (default), 150 or 175 %.
 - **Light on resources**: the interface redraws only what changes and uses about 3 % CPU when idle.
 - **Desktop integration**: a normal resizable window that remembers its size, native on Wayland and X11, with an app-menu entry.
 - **Headless engine** with a systemd user service.
@@ -242,11 +247,12 @@ No audio path has zero latency. Turning AI noise suppression off on a channel re
 
 | | Idle | Audio playing | Window hidden | Memory |
 |---|---|---|---|---|
-| Window, Welcome page | 2.7 % | 6.6 % | 3.3 % | 75 MB |
-| Window, Audio Mixer page | 3.3 % | 13.1 % | 4.2 % | 83 MB |
+| Window, Welcome page (100 %) | 2.7 % | 6.6 % | 3.3 % | 75 MB |
+| Window, Audio Mixer page (100 %) | 2.7 % | 12.3 % | 3.3 % | 82 MB |
+| Window, Audio Mixer page (125 %, the default) | 2.7 % | 23.2 % | 3.7 % | 86 MB |
 | Audio engine | 2.5 % | 3.7 % (3 streams + full voice chain) | — | 12.5 MB |
 
-DSP load is 0.9–1.6 % of each audio cycle, with 0 overruns.
+DSP load is 0.9–1.6 % of each audio cycle, with 0 overruns. A bigger interface means more pixels to redraw while meters move; **Application → Performance → Meter updates: Light** or a smaller Interface size lowers it.
 
 ## Building from source
 

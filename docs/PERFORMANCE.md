@@ -308,6 +308,24 @@ clean speech is coloured by more than 4 dB LSD.
 Nothing in the chain's latency changed: the presets use the same modules, and
 the live mic chain stays at 32.96 ms (30 ms of it RNNoise).
 
+## Interface size 125 % (1.0.1, measured)
+
+1.0.1 draws the whole window at 125 % by default (General → Appearance →
+Interface size). Same build, Audio Mixer page (the busiest), 15 s per state,
+`tests/perf/measure.sh` with `BM_GUI_ARGS="--page mixer"`:
+
+| Interface size | Idle | Audio playing | Window hidden | Memory (RSS) |
+|---|---|---|---|---|
+| 100 % (`QT_SCALE_FACTOR=1`) | 2.7 % | 12.3 % | 3.3 % | 82 MB |
+| 125 % (default) | 2.7 % | 23.2 % | 3.7 % | 86 MB |
+
+Idle and hidden cost almost nothing more. With meters and the live bar
+moving, the software renderer has 56 % more pixels to repaint, so the
+"audio playing" figure roughly doubles on this machine (no GPU, Xvfb).
+"Meter updates: Light" in Application → Performance halves the redraw rate,
+and 100 % brings it back to the 1.0.0 cost. The engine and the latency do not
+change (engine 1.9–2.3 % idle, mic chain 32.96 ms in both runs).
+
 ## Limits of these numbers
 
 - **No real GPU was available.** On a desktop with a GPU, Cherry uses the

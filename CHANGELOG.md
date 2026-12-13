@@ -2,6 +2,16 @@
 
 All notable changes to Cherry are listed here. Versions follow [Semantic Versioning](https://semver.org/).
 
+## [1.0.1] - 2026-12-13
+
+### Changed
+- Bigger interface by default: everything (text, buttons and spacing) is now 125 % of the 1.0.0 size, and the smallest captions grew one more pixel on top, so no text is tiny.
+- Labels in sentence case with full words ("Threshold" instead of "THRESH"), instead of letter-spaced capitals.
+- New setting, General → Appearance → Interface size: 100 %, 125 %, 150 % or 175 %. The whole window scales together, so no text gets cut off.
+
+### Fixed
+- Cherry could open as a blank white window on computers with a graphics card. The Automatic renderer now always uses Qt's software renderer, which works everywhere; GPU rendering is still available in Application → Performance.
+
 ## [1.0.0] - 2026-12-13
 
 First stable release.

@@ -14,8 +14,12 @@ import "controls"
 Window {
     id: win
     title: "Cherry"
-    width: 1280; height: 820
-    minimumWidth: 900; minimumHeight: 600
+    // Logical pixels: with Interface size above 100 % the window is bigger on
+    // screen, so it is capped to the screen's free area.
+    readonly property int freeW: Screen.desktopAvailableWidth > 400 ? Screen.desktopAvailableWidth - 40 : 1280
+    readonly property int freeH: Screen.desktopAvailableHeight > 300 ? Screen.desktopAvailableHeight - 40 : 820
+    width: Math.min(1280, freeW); height: Math.min(820, freeH)
+    minimumWidth: Math.min(900, freeW); minimumHeight: Math.min(600, freeH)
     visible: true
     color: "transparent"          // a compositor (e.g. Hyprland) can blur behind us
 
@@ -89,7 +93,7 @@ Window {
 
     // ---- groups and their pages (id, label, icon, the QML that shows it, search words)
     readonly property var sections: [
-        { id: "general", hint: "Startup, look and theme", title: "GENERAL", name: "General", icon: "gear",
+        { id: "general", hint: "Startup, look and theme", title: "General", name: "General", icon: "gear",
           sub: "Getting started, startup and the look of Cherry", items: [
             { id: "welcome", text: "Welcome", icon: "cherry-line", file: "settings/WelcomeSettings",
               sub: "A quick start for your studio", keys: "intro start help tour" },
@@ -101,7 +105,7 @@ Window {
               sub: "Window, decorations and motion", keys: "translucent transparency animation motion decoration cherry" },
             { id: "theme", text: "Theme", icon: "palette", file: "settings/ThemeSettings",
               sub: "Pick your shade of pink", keys: "colour color palette blush sakura rose" } ] },
-        { id: "audio", hint: "Devices, mic and voice", title: "AUDIO", name: "Audio", icon: "mic",
+        { id: "audio", hint: "Devices, mic and voice", title: "Audio", name: "Audio", icon: "mic",
           sub: "Devices, your microphone and the voice chain", items: [
             { id: "devices", text: "Audio Devices", icon: "devices", file: "pages/DevicesPage",
               sub: "Hardware, Cherry's virtual devices and the engine", keys: "hardware speakers headset virtual rename" },
@@ -115,7 +119,7 @@ Window {
               sub: "Shape the tone of your voice", keys: "eq tone bass treble deesser highpass" },
             { id: "effects", text: "Voice Effects", icon: "sparkle", file: "pages/EffectsPage",
               sub: "Level, punch, room and safety", keys: "compressor agc reverb limiter" } ] },
-        { id: "mixer", hint: "Channels, outputs, routing", title: "MIXER", name: "Mixer", icon: "sliders",
+        { id: "mixer", hint: "Channels, outputs, routing", title: "Mixer", name: "Mixer", icon: "sliders",
           sub: "Channels, outputs, routing and the volume bars", items: [
             { id: "mixer", text: "Audio Mixer", icon: "sliders", file: "pages/MixerPage",
               sub: "Every channel, output and virtual mic", keys: "faders volume balance mute solo mono send bus meters" },
@@ -127,7 +131,7 @@ Window {
               sub: "Decide who hears what", keys: "apps route send matrix" },
             { id: "sliders", text: "Slider Customization", icon: "tune", file: "settings/SliderSettings",
               sub: "How the volume bars look and feel", keys: "slider bar wheel step fine shift double click bubble" } ] },
-        { id: "application", hint: "Speed, alerts and about", title: "APPLICATION", name: "Application", icon: "gauge",
+        { id: "application", hint: "Speed, alerts and about", title: "Application", name: "Application", icon: "gauge",
           sub: "Performance, notifications and about Cherry", items: [
             { id: "performance", text: "Performance", icon: "gauge", file: "settings/PerformanceSettings",
               sub: "Renderer, meter rate and what Cherry uses", keys: "cpu memory gpu renderer software meters" },
@@ -309,8 +313,8 @@ Window {
                     spacing: -1
                     Text { text: "Cherry"; color: Theme.plum; font.family: Theme.display; font.pixelSize: Theme.fsTitle
                            font.weight: Font.DemiBold }
-                    Text { text: "VOICE STUDIO"; color: Theme.roseText; font.family: Theme.font; font.pixelSize: Theme.fsMicro - 1
-                           font.weight: Font.Bold; font.letterSpacing: 0.9 }
+                    Text { text: "Voice studio"; color: Theme.roseText; font.family: Theme.font; font.pixelSize: Theme.fsTiny
+                           font.weight: Font.Medium }
                 }
                 Rectangle {
                     id: searchBtn
@@ -428,8 +432,8 @@ Window {
                                     anchors.verticalCenter: parent.verticalCenter
                                     text: branch.modelData.title; elide: Text.ElideRight
                                     color: branch.selected ? Theme.roseText : Theme.textSoft
-                                    font.family: Theme.font; font.pixelSize: Theme.fsSmall; font.letterSpacing: 0.9
-                                    font.weight: branch.selected ? Font.DemiBold : Font.Medium
+                                    font.family: Theme.display; font.pixelSize: Theme.fsCard
+                                    font.weight: Font.DemiBold
                                 }
                                 Image {   // folds and unfolds
                                     id: chev
@@ -514,7 +518,7 @@ Window {
                                 leftPadding: 9; topPadding: 4; bottomPadding: 3
                                 text: sec.modelData.title
                                 color: Theme.textFaint
-                                font.family: Theme.font; font.pixelSize: Theme.fsMicro; font.weight: Font.Bold; font.letterSpacing: 0.9
+                                font.family: Theme.font; font.pixelSize: Theme.fsTiny; font.weight: Font.DemiBold
                             }
                             Repeater {
                                 model: sec.modelData.items

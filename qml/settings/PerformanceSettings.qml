@@ -50,7 +50,7 @@ Page {
         title: "Drawing"; icon: "qrc:/assets/icons/app.svg"
         SettingRow {
             title: "Renderer"
-            description: "Automatic uses the GPU when there is one and Qt's software renderer otherwise, which is lighter without a GPU."
+            description: "Automatic uses Qt's software renderer: it only redraws what changes and works on every computer. Try GPU if the window feels slow on a very large screen; if it opens white, switch back."
                          + (bm.renderer === "environment" ? " QT_QUICK_BACKEND is set, so it decides for now." : "")
             Segmented { model: [ { id: "auto", text: "Automatic" }, { id: "gpu", text: "GPU" }, { id: "software", text: "Software" } ]
                         current: bm.prefs.renderer; onPicked: (id) => bm.setPref("renderer", id) }

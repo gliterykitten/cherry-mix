@@ -17,6 +17,10 @@ status=0
 echo "== unit tests"; ctest --test-dir "$build" --output-on-failure
 echo "== noise suppression benchmark"; python3 "$root/tests/quality/denoise_eval.py" "$build" "$work/quality" --assert
 echo "== voice preset benchmark"; python3 "$root/tests/quality/preset_eval.py" "$build" "$work/presets" --assert
+echo "== interface size (Appearance > Interface size scales the whole window)"
+python3 "$root/tests/e2e/run_e2e_uisize.py" "$build" "$work/uisize" || status=1
+# The window tests below measure exact pixel sizes, so they run at 100 %.
+export QT_SCALE_FACTOR=1
 
 echo "== end to end (private PipeWire, no session manager)"
 export BM_PWENV_DIR="$work/pwenv"

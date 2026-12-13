@@ -6,10 +6,28 @@ import ".."
 
 Page {
     id: page
+    readonly property bool restartNeeded: bm.prefs.uiSize !== bm.uiSizeAtStart
 
     Card {
         width: page.innerWidth
         title: "Window"; icon: "qrc:/assets/icons/app.svg"
+        SettingRow {
+            title: "Interface size"
+            description: "Makes text, buttons and spacing bigger or smaller together. 125 % is the default."
+            Segmented { model: [ { id: "normal", text: "100 %" }, { id: "large", text: "125 %" },
+                                 { id: "larger", text: "150 %" }, { id: "largest", text: "175 %" } ]
+                        current: bm.prefs.uiSize; onPicked: (id) => bm.setPref("uiSize", id) }
+        }
+        Rectangle {
+            visible: page.restartNeeded
+            width: parent.width; height: 50; radius: 14
+            color: Theme.alpha(Theme.pink, 0.45); border.color: Theme.alpha(Theme.hot, 0.5)
+            Text { x: 16; anchors.verticalCenter: parent.verticalCenter; width: parent.width - rb.width - 44; wrapMode: Text.WordWrap
+                   text: "The new size is used after Cherry restarts."
+                   color: Theme.text; font.family: Theme.font; font.pixelSize: Theme.fsSmall + 1; font.weight: Font.DemiBold }
+            IconButton { id: rb; anchors.right: parent.right; anchors.rightMargin: 10; anchors.verticalCenter: parent.verticalCenter
+                         primary: true; icon: "qrc:/assets/icons/refresh.svg"; text: "Restart Cherry"; onClicked: bm.restartApp() }
+        }
         SettingRow {
             title: "Translucent background"
             description: "Lets a compositor that supports it (KDE Plasma, Hyprland) blur the desktop softly behind Cherry."

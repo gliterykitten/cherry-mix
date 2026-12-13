@@ -79,8 +79,8 @@ Rectangle {
         width: 190
         anchors.left: micBtn.right; anchors.leftMargin: 11; anchors.verticalCenter: parent.verticalCenter
         spacing: 0
-        Text { text: "LIVE MICROPHONE · " + (bar.s.label || ""); color: Theme.textFaint
-               font.family: Theme.font; font.pixelSize: Theme.fsMicro; font.weight: Font.Bold; font.letterSpacing: 0.9
+        Text { text: "Live microphone · " + (bar.s.label || ""); color: Theme.textFaint
+               font.family: Theme.font; font.pixelSize: Theme.fsTiny; font.weight: Font.DemiBold
                width: parent.width; elide: Text.ElideRight }
         Text { text: bar.deviceLabel.length ? bar.deviceLabel : (bar.s.target ? bar.s.target : "—")
                color: Theme.text; font.family: Theme.font; font.pixelSize: Theme.fs; font.weight: Font.DemiBold
@@ -118,8 +118,8 @@ Rectangle {
         spacing: 5
         Item {
             width: parent.width; height: 13
-            Text { text: "INPUT LEVEL"; color: Theme.textFaint; font.family: Theme.font; font.pixelSize: Theme.fsMicro
-                   font.weight: Font.Bold; font.letterSpacing: 0.9; anchors.verticalCenter: parent.verticalCenter }
+            Text { text: "Input level"; color: Theme.textFaint; font.family: Theme.font; font.pixelSize: Theme.fsTiny
+                   font.weight: Font.DemiBold; anchors.verticalCenter: parent.verticalCenter }
             Text { anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter
                    text: bm.micDb <= -60 ? "quiet" : Math.round(bm.micDb) + " dB"
                    color: bm.micDb > -3 ? Theme.rose : Theme.textSoft

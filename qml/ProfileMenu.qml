@@ -20,7 +20,7 @@ Rectangle {
                 anchors.verticalCenter: parent.verticalCenter }
         Column {
             anchors.verticalCenter: parent.verticalCenter
-            Text { visible: !pm.compact; text: "PROFILE"; color: Theme.textDim; font.family: Theme.font; font.pixelSize: Theme.fsMicro; font.weight: Font.Bold; font.letterSpacing: 0.9 }
+            Text { visible: !pm.compact; text: "Profile"; color: Theme.textDim; font.family: Theme.font; font.pixelSize: Theme.fsTiny; font.weight: Font.DemiBold }
             Text { text: bm.currentProfile.length ? bm.currentProfile : (pm.compact ? "Profile: unsaved" : "Unsaved setup"); color: Theme.text
                    font.family: Theme.font; font.pixelSize: pm.compact ? Theme.fsTiny : Theme.fsSmall; font.weight: pm.compact ? Font.Medium : Font.DemiBold
                    width: pm.compact ? pm.width - 52 : 160; elide: Text.ElideRight }
@@ -44,8 +44,8 @@ Rectangle {
                                 SoftShadow { radius: 16; lift: 6; strength: 2.2 } }
         contentItem: Column {
             spacing: 8
-            Text { text: "SAVED PROFILES"; color: Theme.textDim; font.family: Theme.font; font.pixelSize: Theme.fsTiny
-                   font.weight: Font.Bold; font.letterSpacing: 0.9 }
+            Text { text: "Saved profiles"; color: Theme.textDim; font.family: Theme.font; font.pixelSize: Theme.fsTiny
+                   font.weight: Font.DemiBold }
             Repeater {
                 model: bm.profiles
                 Rectangle {
