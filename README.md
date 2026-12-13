@@ -62,10 +62,10 @@ Cherry needs a Linux desktop running **PipeWire**, which is the default on Arch,
 
 ### Option A: AppImage (any distro, recommended)
 
-**1. Download** `Cherry-1.0.1-x86_64.AppImage` from the [latest release](https://github.com/gliterykitten/cherry-mix/releases/latest), or in a terminal:
+**1. Download** [`Cherry-1.0.1-x86_64.AppImage`](https://github.com/gliterykitten/cherry-mix/raw/download/Cherry-1.0.1-x86_64.AppImage) (also on the [Releases](https://github.com/gliterykitten/cherry-mix/releases) page), or in a terminal:
 
 ```bash
-curl -LO https://github.com/gliterykitten/cherry-mix/releases/latest/download/Cherry-1.0.1-x86_64.AppImage
+curl -LO https://github.com/gliterykitten/cherry-mix/raw/download/Cherry-1.0.1-x86_64.AppImage
 ```
 
 **2. Make it executable:**
