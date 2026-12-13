@@ -16,6 +16,7 @@ Flickable {
     contentHeight: col.implicitHeight + 12
     clip: true
     boundsBehavior: Flickable.StopAtBounds
+    SmoothWheel { flick: page }
     Column {
         id: col
         width: page.width - 10

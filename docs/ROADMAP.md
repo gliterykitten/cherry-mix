@@ -210,6 +210,14 @@ Future idea: RNNoise needs 480-sample frames, which costs 10 ms of framing delay
 - Tests: `test_controller` (settings schema and validation, defaults not written, survive profile loads, resets and restarts, notification filtering, the autostart file, buffer size limits, both windows' visibility), `run_e2e_nav.py` (Settings opens the window; at two main-window sizes a real click on each of the four groups, checking that it is marked and every open group lists exactly its pages under it, then on each of its pages; folding and unfolding a group while the others stay open; the pinned About row; a group reopens on its last page; Ctrl+Page Down, Alt+Down and Ctrl+1; search, a click on a result and Escape ending it; every switch on screen within 250 ms; Escape closes the window, Ctrl+, reopens it on the last page, and real clicks on a theme tile and a notification switch change `state.json`). The restart hand-over was checked by hand: the new process waits for the old instance lock, then takes it.
 - 🔍 To verify on CachyOS: the settings window under KWin and Hyprland (placement, focus, blur with translucency), "Launch at login" on a real session, and the renderer switch on a real GPU.
 
+### Cherry 1.0.3: no dark hover flash, less CPU ✅
+
+- Hover and selection fades started from QML's `"transparent"` (transparent black), so every colour animation passed through dark grey. They now start from the same colour at alpha 0 (`Theme.alpha(c, 0)`): no dark frames in a 60 fps screen recording of the sidebar.
+- Live microphone bar: per-column pixel writes into a reused image instead of QPainter's antialiased path filler for ~700 rectangles (16 % of the UI thread before).
+- RNNoise built with `--enable-x86-rtcd` for the AppImage (AVX2 at run time, a third less CPU per channel); the AppImage script warns if the bundled library lacks it. The denoiser runs one network for dual-mono stereo input, bit-exact.
+- Mouse-wheel scrolling glides (`SmoothWheel.qml`); meter glide at frame rate as the opt-in "Fluid" meter setting.
+- Mixer page while talking, Wayland, test machine: 15.8 % → 11.5–12 % of a core; Welcome 13.4 % → 7.6 %; quiet ≈ 3 %. To do: fewer items per page (the software renderer and hover checks walk ~1,000 items each frame on the mixer page), and the Qt 6.4 whole-window buffer copy on Wayland, fixed upstream in later Qt.
+
 ### Cherry 1.0.2: less memory with the software renderer ✅
 
 - With the software renderer, Qt's Wayland plugin still initialised EGL at startup, loading the GPU driver (Mesa, LLVM) that is never used. Cherry now sets `QT_WAYLAND_CLIENT_BUFFER_INTEGRATION=none` and `QT_XCB_GL_INTEGRATION=none` before Qt starts when the software renderer is picked: 139 MB → 98 MB RSS on Wayland. Values the user set win, and "Restart Cherry" into GPU mode drops them again.

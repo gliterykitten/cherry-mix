@@ -291,7 +291,7 @@ Window {
         }
         Rectangle {   // one soft colour wash, drawn once
             width: 640; height: 640; radius: 320; x: parent.width - 420; y: -380
-            gradient: Gradient { GradientStop { position: 0; color: Theme.alpha(Theme.pink, 0.30) } GradientStop { position: 1; color: "transparent" } }
+            gradient: Gradient { GradientStop { position: 0; color: Theme.alpha(Theme.pink, 0.30) } GradientStop { position: 1; color: Theme.alpha(Theme.pink, 0) } }
         }
 
         // ============================== sidebar: a tree of the four groups
@@ -343,7 +343,7 @@ Window {
                 Rectangle {
                     width: parent.width; height: 26; radius: 8
                     color: searchIn.activeFocus ? Theme.panel : Theme.alpha(Theme.well, 0.8)
-                    border.color: searchIn.activeFocus ? Theme.hot : "transparent"
+                    border.color: searchIn.activeFocus ? Theme.hot : Theme.alpha(Theme.hot, 0)
                     TextInput {
                         id: searchIn
                         anchors.left: parent.left; anchors.leftMargin: 10; anchors.right: clear.left; anchors.rightMargin: 4
@@ -364,7 +364,7 @@ Window {
                         visible: searchIn.text.length > 0
                         width: visible ? 20 : 0; height: 20; radius: 10
                         anchors.right: parent.right; anchors.rightMargin: 4; anchors.verticalCenter: parent.verticalCenter
-                        color: cma.containsMouse ? Theme.raised : "transparent"
+                        color: cma.containsMouse ? Theme.raised : Theme.alpha(Theme.raised, 0)
                         Image { anchors.centerIn: parent; source: "qrc:/assets/icons/close.svg"; width: 9; height: 9; sourceSize: Qt.size(18, 18) }
                         MouseArea { id: cma; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
                                     onClicked: searchIn.text = "" }
@@ -381,6 +381,7 @@ Window {
                 clip: true
                 boundsBehavior: Flickable.StopAtBounds
                 onContentYChanged: if (win.visible) { reportTimer.interval = 250; reportTimer.restart() }
+                SmoothWheel { flick: navFlick }
                 Rectangle {   // scroll position
                     visible: navFlick.contentHeight > navFlick.height + 1
                     parent: navFlick
@@ -419,7 +420,7 @@ Window {
                                 radius: 8
                                 // folded with the selected page inside: the group itself is marked
                                 color: (branch.selected && !branch.open) ? Theme.alpha(Theme.pink, 0.62)
-                                     : (gma.containsMouse ? Theme.alpha(Theme.raised, 0.8) : "transparent")
+                                     : (gma.containsMouse ? Theme.alpha(Theme.raised, 0.8) : Theme.alpha(Theme.raised, 0))
                                 Behavior on color { ColorAnimation { duration: Theme.fast } }
                                 Image {
                                     id: gic
@@ -470,7 +471,7 @@ Window {
                                             readonly property bool on: win.current === modelData.id
                                             width: pages.width; height: 24
                                             radius: 7
-                                            color: on ? Theme.alpha(Theme.pink, 0.62) : (lma.containsMouse ? Theme.alpha(Theme.raised, 0.8) : "transparent")
+                                            color: on ? Theme.alpha(Theme.pink, 0.62) : (lma.containsMouse ? Theme.alpha(Theme.raised, 0.8) : Theme.alpha(Theme.raised, 0))
                                             Behavior on color { ColorAnimation { duration: Theme.fast } }
                                             Rectangle {   // the accent of the selected page
                                                 visible: leaf.on
@@ -531,7 +532,7 @@ Window {
                                     visible: { win.filter; return win.matches(modelData) }
                                     width: sec.width; height: 24
                                     radius: 7
-                                    color: on ? Theme.alpha(Theme.pink, 0.62) : (rma.containsMouse ? Theme.alpha(Theme.raised, 0.8) : "transparent")
+                                    color: on ? Theme.alpha(Theme.pink, 0.62) : (rma.containsMouse ? Theme.alpha(Theme.raised, 0.8) : Theme.alpha(Theme.raised, 0))
                                     Behavior on color { ColorAnimation { duration: Theme.fast } }
                                     Image {
                                         id: ric
@@ -573,7 +574,7 @@ Window {
                     readonly property string linkId: "about"
                     readonly property bool on: win.current === "about"
                     x: 8; y: 6; width: side.width - 16; height: 24; radius: 7
-                    color: on ? Theme.alpha(Theme.pink, 0.62) : (ama.containsMouse ? Theme.alpha(Theme.raised, 0.8) : "transparent")
+                    color: on ? Theme.alpha(Theme.pink, 0.62) : (ama.containsMouse ? Theme.alpha(Theme.raised, 0.8) : Theme.alpha(Theme.raised, 0))
                     Behavior on color { ColorAnimation { duration: Theme.fast } }
                     Image { id: aic; x: 8; anchors.verticalCenter: parent.verticalCenter
                             source: "qrc:/assets/icons/info.svg"; width: 13; height: 13; sourceSize: Qt.size(26, 26) }

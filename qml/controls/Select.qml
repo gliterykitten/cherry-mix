@@ -95,7 +95,7 @@ Rectangle {
                 width: ListView.view.width
                 height: 32
                 radius: 9
-                color: hov.containsMouse ? Theme.raised : (modelData.name === sel.value ? Theme.baby : "transparent")
+                color: hov.containsMouse ? Theme.raised : (modelData.name === sel.value ? Theme.baby : Theme.alpha(Theme.baby, 0))
                 Row {
                     anchors.fill: parent; anchors.leftMargin: 10; spacing: 9
                     Rectangle {

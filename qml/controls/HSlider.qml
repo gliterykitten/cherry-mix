@@ -168,6 +168,7 @@ Item {
             onCanceled: dragging = false
             onDoubleClicked: if (Theme.doubleClickReset) s.moved(s.defaultValue)
             onWheel: (w) => {
+                if (Theme.wheelLatched()) { w.accepted = false; return }   // the page is scrolling
                 const k = (w.modifiers & Qt.ShiftModifier) ? Theme.wheelStep / Theme.fineFactor : Theme.wheelStep
                 const steps = (w.angleDelta.y !== 0 ? w.angleDelta.y : w.angleDelta.x) / 120
                 s.send(s.norm + steps * k)

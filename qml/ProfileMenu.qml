@@ -51,7 +51,7 @@ Rectangle {
                 Rectangle {
                     required property string modelData
                     width: 276; height: 30; radius: 8
-                    color: row.containsMouse ? Theme.raised : (modelData === bm.currentProfile ? Theme.baby : "transparent")
+                    color: row.containsMouse ? Theme.raised : (modelData === bm.currentProfile ? Theme.baby : Theme.alpha(Theme.baby, 0))
                     Text { anchors.left: parent.left; anchors.leftMargin: 10; anchors.verticalCenter: parent.verticalCenter
                            text: modelData; color: Theme.text; font.family: Theme.font; font.pixelSize: Theme.fsSmall }
                     MouseArea { id: row; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor

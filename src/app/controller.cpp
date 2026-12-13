@@ -415,7 +415,7 @@ const std::vector<PrefSpec>& prefSpecs() {
       {"fineFactor", 'n', "5", {"5", "10"}},
       {"doubleClickReset", 'b', "true", {}},
       // performance
-      {"meterRate", 'c', "smooth", {"smooth", "light"}},
+      {"meterRate", 'c', "smooth", {"fluid", "smooth", "light"}},
       {"micBar", 'b', "true", {}},
       {"renderer", 'c', "auto", {"auto", "gpu", "software"}},
       // notifications

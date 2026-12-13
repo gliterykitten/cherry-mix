@@ -42,6 +42,7 @@ void Denoiser::reset() {
   pos_ = 0;
   vad_ = 0.0f;
   vadGain_ = 1.0f;
+  twinState_ = true;  // both networks were just initialised the same way
 }
 
 void Denoiser::setParams(const DenoiseParams& p) {
@@ -55,21 +56,50 @@ void Denoiser::setParams(const DenoiseParams& p) {
 }
 
 void Denoiser::runFrame(bool stereo) {
-  float v = 0.0f;
-  const int channels = stereo ? 2 : 1;
-  for (int ch = 0; ch < channels; ++ch) {
-    float* f = in_[ch];
-    for (int i = 0; i < kFrame; ++i) scratch_[i] = f[i] * kScale;
-    v = std::max(v, rnnoise_process_frame(st_[ch], scratch_, scratch_));
-    const float* dry = hist_[ch][1];  // input from two frames ago == model output alignment
-    float* o = out_[ch];
-    for (int i = 0; i < kFrame; ++i) {
-      const float wet = scratch_[i] * kInvScale;
-      o[i] = wet + mixBack_ * (dry[i] - wet);
+  // A mono microphone reaches us as two identical channels. While both input
+  // frames are bit-for-bit the same and the two networks are in the same
+  // state, the second network would compute exactly what the first does, so
+  // it runs once and the result is copied. The moment the channels differ,
+  // the second network takes a copy of the first one's state and both run:
+  // the output is identical to always running two networks, at half the CPU
+  // for mono mics.
+  if (!stereo) twinState_ = false;  // st_[1] does not follow along in mono
+  if (stereo) {
+    const bool sameIn = std::memcmp(in_[0], in_[1], sizeof(in_[0])) == 0;
+    if (!sameIn && twinState_) {
+      std::memcpy(st_[1], st_[0], static_cast<size_t>(rnnoise_get_size()));
+      twinState_ = false;
     }
-    std::memcpy(hist_[ch][1], hist_[ch][0], sizeof(float) * kFrame);
-    std::memcpy(hist_[ch][0], f, sizeof(float) * kFrame);
+    if (sameIn && twinState_) {
+      runChannel(0);
+      std::memcpy(out_[1], out_[0], sizeof(out_[0]));
+      std::memcpy(hist_[1], hist_[0], sizeof(hist_[0]));
+      finishFrame(stereo, vadLast_);
+      return;
+    }
   }
+  float v = runChannel(0);
+  if (stereo) v = std::max(v, runChannel(1));
+  finishFrame(stereo, v);
+}
+
+float Denoiser::runChannel(int ch) {
+  float* f = in_[ch];
+  for (int i = 0; i < kFrame; ++i) scratch_[i] = f[i] * kScale;
+  const float v = rnnoise_process_frame(st_[ch], scratch_, scratch_);
+  const float* dry = hist_[ch][1];  // input from two frames ago == model output alignment
+  float* o = out_[ch];
+  for (int i = 0; i < kFrame; ++i) {
+    const float wet = scratch_[i] * kInvScale;
+    o[i] = wet + mixBack_ * (dry[i] - wet);
+  }
+  std::memcpy(hist_[ch][1], hist_[ch][0], sizeof(float) * kFrame);
+  std::memcpy(hist_[ch][0], f, sizeof(float) * kFrame);
+  if (ch == 0) vadLast_ = v;
+  return v;
+}
+
+void Denoiser::finishFrame(bool stereo, float v) {
   vadHist_[2] = vadHist_[1];
   vadHist_[1] = vadHist_[0];
   vadHist_[0] = v;

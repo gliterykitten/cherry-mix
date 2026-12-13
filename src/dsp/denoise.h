@@ -61,6 +61,8 @@ class Denoiser {
  private:
   void reset();
   void runFrame(bool stereo);
+  float runChannel(int ch);                 // one network over one channel's frame; returns VAD
+  void finishFrame(bool stereo, float v);   // VAD history and gate over out_
 
   bool available_ = false;
   DenoiseParams cur_;
@@ -78,6 +80,8 @@ class Denoiser {
   float vadFloor_ = 0.03f;
   float vadAtt_ = 0.0f, vadRel_ = 0.0f;
   float scratch_[kFrame] = {};
+  bool twinState_ = true;   // st_[1] would equal st_[0] (channels identical since reset)
+  float vadLast_ = 0.0f;    // VAD of channel 0's latest frame
 };
 
 }  // namespace bm::dsp

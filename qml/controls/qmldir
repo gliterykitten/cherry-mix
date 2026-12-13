@@ -11,5 +11,6 @@ HSlider 1.0 HSlider.qml
 HMeter 1.0 HMeter.qml
 Segmented 1.0 Segmented.qml
 Page 1.0 Page.qml
+SmoothWheel 1.0 SmoothWheel.qml
 Tag 1.0 Tag.qml
 SettingRow 1.0 SettingRow.qml

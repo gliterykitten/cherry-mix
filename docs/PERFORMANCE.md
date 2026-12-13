@@ -372,6 +372,70 @@ switch went from 37 ms to 39 ms (the navigation test allows 250 ms). On
 Wayland Cherry now starts at about 90 MB RSS (75–79 MB PSS), of which
 23 MB is the window's picture shared with the compositor.
 
+## CPU while someone talks (1.0.3, measured)
+
+Cherry redraws only while something on screen moves, so its CPU depends on
+whether the microphone hears anything. Measured on the test machine (a
+2.3 GHz cloud CPU, much slower per core than a desktop), the app on a
+headless Wayland desktop (weston with its GL renderer, which hands buffers
+back the way GPU compositors do), PipeWire running, a voice recording playing
+into the microphone, 10 s per run, % of one core:
+
+| Page shown | 1.0.2 | 1.0.3 |
+|---|---|---|
+| Audio Mixer, someone talking | 15.8 % | 11.5–12.0 % |
+| Welcome, someone talking | 13.4 % | 7.6 % |
+| Audio Mixer, room quiet | 3.2 % | 3.1 % |
+| Window hidden or minimised | audio only | audio only |
+
+The AppImages, same desktop, alternated, two rounds each:
+
+| AppImage | Mixer, talking | Welcome, talking | Quiet | Memory (RSS) |
+|---|---|---|---|---|
+| 1.0.2 | 14.8–15.1 % | 12.1–12.2 % | 3.1 % | 82–90 MB |
+| **1.0.3** | **9.3–10.1 %** | **6.4–7.0 %** | **2.8–3.1 %** | **85–93 MB** |
+
+Memory depends on the compositor: Qt 6.4 adds a window buffer (about 6.5 MB
+at 1600x1025) whenever the compositor still holds all the others, up to five,
+and keeps them. On sway's software renderer, which holds buffers, both 1.0.2
+and 1.0.3 started at 92–109 MB depending on the run (3 to 5 buffers, 23–37 MB
+of `wayland-shm`); everything else was the same size in both.
+
+Of that, the audio thread (RNNoise, the voice chain and PipeWire's 187
+wake-ups a second at the 256-sample buffer) is 2.5 % when quiet and about 4 %
+while talking; the rest is drawing. What changed, none of it visible or
+audible:
+
+- **Live microphone bar.** It drew its wave as ~700 one-pixel rectangles
+  through QPainter's antialiased path filler (16 % of the UI thread). It now
+  computes each device-pixel column and writes the pixels, with exact
+  coverage at the top and bottom edge, into one reused image: the same
+  outline and colours (compared pixel by pixel: at 100 % and 200 % at most
+  2/255 apart; at 125 % and 150 % the old drawing had faint vertical stripes
+  where neighbouring columns overlapped, the new one is solid).
+- **RNNoise with run-time CPU dispatch.** The AppImage's RNNoise was built
+  without `--enable-x86-rtcd`, so it always ran its plain C code. With it,
+  the same model runs its AVX2 code: 1.2 % → 0.78 % of a core per voice
+  channel. The output differs from the C build by −89 dBFS RMS (61 dB under
+  the voice); every number of the voice-preset benchmark is unchanged.
+- **Dual-mono microphones.** When a stereo microphone's two channels are bit
+  for bit the same, one RNNoise network runs and its result is copied; when
+  they start to differ the second network takes over the first one's state.
+  `test_dsp` checks the output against two separate networks, sample for
+  sample. (A mono microphone already ran one network.)
+- **Meter glide is a choice.** Gliding the level bars at the screen's frame
+  rate doubles the frames drawn (about +5 % here on the mixer page), so it is
+  the new **Fluid** setting and Smooth (30/s, as in 1.0.2) stays the default.
+
+Where the rest goes, on the mixer page while talking: QML bindings updating
+the meters and their dB readouts, the software renderer walking about 1,000
+items per frame, and painting. On Wayland, Qt 6.4 (the AppImage's Qt) also
+copies the whole window into a new buffer whenever the compositor still holds
+the previous one: 18–37 % of the UI thread on weston and sway in this
+container, little on compositors that release buffers right after upload.
+With the mouse over the window, Qt re-checks hover on every frame; that walk
+is cheaper on Wayland than on X11, where each check asks the X server.
+
 ## Limits of these numbers
 
 - **No real GPU was available.** On a desktop with a GPU, Cherry uses the

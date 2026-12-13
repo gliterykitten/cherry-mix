@@ -126,7 +126,7 @@ Rectangle {
                         required property var modelData
                         readonly property bool can: modelData.d < 0 ? mc.position > 0 : mc.position < mc.count - 1
                         width: 18; height: 18; radius: 5
-                        color: am.containsMouse && can ? Theme.raised : "transparent"
+                        color: am.containsMouse && can ? Theme.raised : Theme.alpha(Theme.raised, 0)
                         opacity: can ? 0.85 : 0.2
                         Image { anchors.centerIn: parent; source: "qrc:/assets/icons/" + modelData.icon + ".svg"
                                 width: 12; height: 12; sourceSize: Qt.size(24, 24) }

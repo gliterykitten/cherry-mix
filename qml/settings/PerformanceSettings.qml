@@ -68,8 +68,9 @@ Page {
         SettingRow {
             title: "Meter updates"
             description: bm.prefs.meterRate === "light" ? "Meters and the live bar redraw 15 times a second: less CPU, a little less fluid."
+                         : bm.prefs.meterRate === "fluid" ? "Level bars glide at your screen's frame rate between updates: the smoothest, at about twice the drawing work."
                          : "Meters and the live bar redraw 30 times a second while something moves."
-            Segmented { model: [ { id: "smooth", text: "Smooth · 30/s" }, { id: "light", text: "Light · 15/s" } ]
+            Segmented { model: [ { id: "fluid", text: "Fluid" }, { id: "smooth", text: "Smooth · 30/s" }, { id: "light", text: "Light · 15/s" } ]
                         current: bm.prefs.meterRate; onPicked: (id) => bm.setPref("meterRate", id) }
         }
         SettingRow {

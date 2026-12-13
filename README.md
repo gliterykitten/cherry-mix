@@ -62,22 +62,22 @@ Cherry needs a Linux desktop running **PipeWire**, which is the default on Arch,
 
 ### Option A: AppImage (any distro, recommended)
 
-**1. Download** [`Cherry-1.0.2-x86_64.AppImage`](https://github.com/gliterykitten/cherry-mix/raw/download/Cherry-1.0.2-x86_64.AppImage) (also on the [Releases](https://github.com/gliterykitten/cherry-mix/releases) page), or in a terminal:
+**1. Download** [`Cherry-1.0.3-x86_64.AppImage`](https://github.com/gliterykitten/cherry-mix/raw/download/Cherry-1.0.3-x86_64.AppImage) (also on the [Releases](https://github.com/gliterykitten/cherry-mix/releases) page), or in a terminal:
 
 ```bash
-curl -LO https://github.com/gliterykitten/cherry-mix/raw/download/Cherry-1.0.2-x86_64.AppImage
+curl -LO https://github.com/gliterykitten/cherry-mix/raw/download/Cherry-1.0.3-x86_64.AppImage
 ```
 
 **2. Make it executable:**
 
 ```bash
-chmod +x Cherry-1.0.2-x86_64.AppImage
+chmod +x Cherry-1.0.3-x86_64.AppImage
 ```
 
 **3. Add it to your app menu and start it:**
 
 ```bash
-./Cherry-1.0.2-x86_64.AppImage --install-menu-entry
+./Cherry-1.0.3-x86_64.AppImage --install-menu-entry
 ```
 
 From now on, open **Cherry** from your app launcher like any other app. You can also add or remove the menu entry inside Cherry, under **General → General → App menu**. If you move the AppImage, open it once from the new place and the menu entry follows it.
@@ -252,6 +252,8 @@ No audio path has zero latency. Turning AI noise suppression off on a channel re
 | Window, Audio Mixer page (100 %) | 2.7 % | 12.3 % | 3.3 % | 82 MB |
 | Window, Audio Mixer page (125 %, the default) | 2.7 % | 23.2 % | 3.7 % | 86 MB |
 | Audio engine | 2.5 % | 3.7 % (3 streams + full voice chain) | — | 12.5 MB |
+
+Cherry 1.0.3 (the AppImage on a Wayland desktop, someone talking into the mic): Audio Mixer page 14.8–15.1 % → 9.3–10.1 %, Welcome page 12.1–12.2 % → 6.4–7.0 %, quiet room about 3 %; memory 85–93 MB. Details in [docs/PERFORMANCE.md](docs/PERFORMANCE.md#cpu-while-someone-talks-103-measured).
 
 DSP load is 0.9–1.6 % of each audio cycle, with 0 overruns. A bigger interface means more pixels to redraw while meters move; **Application → Performance → Meter updates: Light** or a smaller Interface size lowers it.
 

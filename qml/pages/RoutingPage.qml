@@ -37,7 +37,7 @@ Page {
                 required property int index
                 readonly property var s: { bm.revision; return bm.strip(index) }
                 width: matrix.labelW + matrix.cellW * bm.busCount; height: 48; radius: 14
-                color: index % 2 ? "transparent" : Theme.alpha(Theme.baby, 0.35)
+                color: index % 2 ? Theme.alpha(Theme.baby, 0) : Theme.alpha(Theme.baby, 0.35)
                 Row {
                     x: 12; width: matrix.labelW - 12; height: parent.height; spacing: 10
                     Rectangle { width: 30; height: 30; radius: 10; anchors.verticalCenter: parent.verticalCenter
@@ -58,7 +58,7 @@ Page {
                             anchors.centerIn: parent
                             width: 28; height: 28; radius: 14
                             color: parent.on ? (parent.isA ? Theme.hot : Theme.lilac) : (cma.containsMouse ? Theme.raised : Theme.panel)
-                            border.color: parent.on ? "transparent" : (parent.isA ? Theme.alpha(Theme.hot, 0.45) : Theme.alpha(Theme.lilac, 0.45))
+                            border.color: parent.on ? Theme.alpha(Theme.hot, 0) : (parent.isA ? Theme.alpha(Theme.hot, 0.45) : Theme.alpha(Theme.lilac, 0.45))
                             border.width: 1.5
                             Behavior on color { ColorAnimation { duration: Theme.fast } }
                             Rectangle { anchors.centerIn: parent; visible: parent.parent.on; width: 8; height: 8; radius: 4; color: "#ffffff" }

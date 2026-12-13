@@ -68,6 +68,7 @@
   <file>qml/Toast.qml</file>
   <file>qml/VoiceChainCard.qml</file>
   <file>qml/controls/SettingRow.qml</file>
+  <file>qml/controls/SmoothWheel.qml</file>
   <file>qml/settings/WelcomeSettings.qml</file>
   <file>qml/settings/GeneralSettings.qml</file>
   <file>qml/settings/AppearanceSettings.qml</file>

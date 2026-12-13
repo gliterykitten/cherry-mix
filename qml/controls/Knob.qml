@@ -91,7 +91,10 @@ Item {
                 knob.moved(knob.fromNorm(startNorm + (startY - m.y) / speed))
             }
             onDoubleClicked: knob.moved(knob.defaultValue)
-            onWheel: (w) => knob.moved(knob.fromNorm(knob.norm + (w.angleDelta.y > 0 ? 1 : -1) * ((w.modifiers & Qt.ShiftModifier) ? 0.005 : 0.025)))
+            onWheel: (w) => {
+                if (Theme.wheelLatched()) { w.accepted = false; return }   // the page is scrolling
+                knob.moved(knob.fromNorm(knob.norm + (w.angleDelta.y > 0 ? 1 : -1) * ((w.modifiers & Qt.ShiftModifier) ? 0.005 : 0.025)))
+            }
         }
     }
     Text {

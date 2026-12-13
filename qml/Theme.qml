@@ -96,6 +96,12 @@ QtObject {
     readonly property int micBarHeight: 68
 
     // ---- motion (one-shot transitions only; nothing loops forever)
+    // Scroll latching: while a page is being wheel-scrolled, a slider or knob
+    // that slides under the still pointer must not catch the next notch and
+    // change a volume by accident. SmoothWheel sets this; wheel-driven
+    // controls pass the wheel on to the page until it has passed.
+    property real wheelLatchUntil: 0
+    function wheelLatched() { return Date.now() < wheelLatchUntil }
     readonly property real motionScale: motion === "off" ? 0 : (motion === "reduced" ? 0.5 : 1)
     readonly property int fast: Math.round(120 * motionScale)
     readonly property int normal: Math.round(200 * motionScale)

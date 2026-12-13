@@ -9,6 +9,7 @@
 #pragma once
 
 #include <QColor>
+#include <QImage>
 #include <QPointer>
 #include <QQuickPaintedItem>
 
@@ -50,4 +51,5 @@ class MicVisualizer : public QQuickPaintedItem {
   QString mode_ = QStringLiteral("wave");
   QColor colorOld_{0xde, 0xc6, 0xf4}, colorNew_{0xf0, 0x8c, 0xb3}, restColor_{0xec, 0xd0, 0xdd};
   bool dimmed_ = false;
+  QImage wave_;  // reused buffer for the wave view, in device pixels
 };

@@ -23,8 +23,8 @@ Rectangle {
                 readonly property bool on: modelData.id === seg.current
                 width: Math.max(seg.itemHeight + 8, lbl.implicitWidth + (ic.visible ? 22 : 0) + 22)
                 height: seg.itemHeight; radius: height / 2
-                color: on ? Theme.panel : (ma.containsMouse ? Theme.alpha(Theme.panel, 0.55) : "transparent")
-                border.color: on ? Theme.alpha(Theme.hot, 0.55) : "transparent"
+                color: on ? Theme.panel : (ma.containsMouse ? Theme.alpha(Theme.panel, 0.55) : Theme.alpha(Theme.panel, 0))
+                border.color: on ? Theme.alpha(Theme.hot, 0.55) : Theme.alpha(Theme.hot, 0)
                 Behavior on color { ColorAnimation { duration: Theme.fast } }
                 Row {
                     anchors.centerIn: parent

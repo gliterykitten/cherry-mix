@@ -50,7 +50,7 @@ Page {
             Rectangle {
                 required property string modelData
                 width: parent.width; height: 32; radius: 9
-                color: modelData === bm.currentProfile ? Theme.baby : (pma.containsMouse ? Theme.panelHi : "transparent")
+                color: modelData === bm.currentProfile ? Theme.baby : (pma.containsMouse ? Theme.panelHi : Theme.alpha(Theme.panelHi, 0))
                 border.color: Theme.lineSoft
                 Text { x: 12; anchors.verticalCenter: parent.verticalCenter; text: modelData; color: Theme.text
                        font.family: Theme.font; font.pixelSize: Theme.fs; font.weight: modelData === bm.currentProfile ? Font.DemiBold : Font.Normal }

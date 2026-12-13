@@ -43,7 +43,7 @@ Card {
             readonly property var m: { bm.revision; return bm.module(vc.strip, modelData) }
             readonly property bool on: m.on === true
             width: parent.width; height: 52; radius: 14
-            color: on ? Theme.panelHi : (hov.containsMouse ? Theme.alpha(Theme.panelHi, 0.6) : "transparent")
+            color: on ? Theme.panelHi : (hov.containsMouse ? Theme.alpha(Theme.panelHi, 0.6) : Theme.alpha(Theme.panelHi, 0))
             border.color: on ? Theme.alpha(Theme.hot, 0.35) : Theme.lineSoft
             MouseArea { id: hov; anchors.fill: parent; hoverEnabled: true; acceptedButtons: Qt.NoButton }
             Text { id: num; x: 14; width: 20; anchors.verticalCenter: parent.verticalCenter; text: row.index + 1

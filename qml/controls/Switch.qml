@@ -17,7 +17,7 @@ Rectangle {
         y: 2
         x: s.checked ? s.width - width - 2 : 2
         color: "#ffffff"
-        border.color: s.checked ? "transparent" : Theme.line
+        border.color: s.checked ? Theme.alpha(Theme.line, 0) : Theme.line
         Behavior on x { NumberAnimation { duration: Theme.normal; easing.type: Easing.OutCubic } }
     }
     MouseArea {

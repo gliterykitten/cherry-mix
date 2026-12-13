@@ -79,8 +79,11 @@ Item {
                     const p = mapToItem(eq, m.x, m.y)
                     bm.setEqBand(eq.strip, node.index, eq.fOf(p.x), eq.dbOf(p.y), node.band.q)
                 }
-                onWheel: (w) => bm.setEqBand(eq.strip, node.index, node.band.freq, node.band.gainDb,
-                                             node.band.q * (w.angleDelta.y > 0 ? 1.12 : 1 / 1.12))
+                onWheel: (w) => {
+                    if (Theme.wheelLatched()) { w.accepted = false; return }   // the page is scrolling
+                    bm.setEqBand(eq.strip, node.index, node.band.freq, node.band.gainDb,
+                                 node.band.q * (w.angleDelta.y > 0 ? 1.12 : 1 / 1.12))
+                }
                 onDoubleClicked: bm.setEqBand(eq.strip, node.index, node.band.freq, 0, node.band.q)
             }
             Rectangle {

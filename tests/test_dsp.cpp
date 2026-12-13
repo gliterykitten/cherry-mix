@@ -211,6 +211,50 @@ BM_TEST(denoise_alignment_is_exact) {
   BM_CHECK(d.latencySamples() == 1440, "latency %d", d.latencySamples());
 }
 
+BM_TEST(denoise_dual_mono_matches_two_networks) {
+  // A mono mic arrives as two identical channels and the denoiser then runs
+  // one network for both. Its output must stay bit-for-bit what two separate
+  // networks give, also after the channels start to differ (state handover)
+  // and when they match again.
+  const int n = 48000 * 4;
+  auto a = noise(dbToLin(-26.0f), n, 21), b = noise(dbToLin(-26.0f), n, 22);
+  auto v = sine(220.0f, 0.2f, n);
+  std::vector<float> l(n), r(n);
+  for (int i = 0; i < n; ++i) {
+    l[i] = a[i] + v[i];
+    r[i] = (i >= 72000 && i < 144000) ? b[i] + 0.5f * v[i] : l[i];  // differ 1.5 s .. 3 s
+  }
+  Denoiser st, ml, mr;
+  for (Denoiser* d : {&st, &ml, &mr}) {
+    d->prepare(kFs);
+    d->setParams({true, 30.0f, 0.0f});
+  }
+  auto sl = l, sr = r, ol = l, orr = r;
+  for (int i = 0; i < n; i += 317) {
+    const int k = std::min(317, n - i);
+    st.process(sl.data() + i, sr.data() + i, k);
+    ml.process(ol.data() + i, nullptr, k);
+    mr.process(orr.data() + i, nullptr, k);
+  }
+  int diff = 0;
+  for (int i = 0; i < n; ++i) diff += (sl[i] != ol[i]) + (sr[i] != orr[i]);
+  BM_CHECK(diff == 0, "%d samples differ from two separate networks", diff);
+
+  // With the voice gate on, identical channels must give exactly the mono result on both.
+  Denoiser g2, g1;
+  g2.prepare(kFs); g1.prepare(kFs);
+  g2.setParams({true, 30.0f, 0.6f}); g1.setParams({true, 30.0f, 0.6f});
+  auto gl = l, gr = l, gm = l;
+  for (int i = 0; i < n; i += 500) {
+    const int k = std::min(500, n - i);
+    g2.process(gl.data() + i, gr.data() + i, k);
+    g1.process(gm.data() + i, nullptr, k);
+  }
+  int gd = 0;
+  for (int i = 0; i < n; ++i) gd += (gl[i] != gm[i]) + (gr[i] != gm[i]);
+  BM_CHECK(gd == 0, "%d gated samples differ", gd);
+}
+
 BM_TEST(denoise_suppresses_stationary_noise) {
   Denoiser d;
   d.prepare(kFs);

@@ -2,6 +2,24 @@
 
 All notable changes to Cherry are listed here. Versions follow [Semantic Versioning](https://semver.org/).
 
+## [1.0.3] - 2026-12-13
+
+### Fixed
+- Sidebar rows, toggles, segmented buttons and menus flashed dark grey for a moment when the mouse moved onto them or a page was selected: the colour faded in from "transparent", which in Qt is transparent black. They now fade from a transparent version of their own pink, so the hover is a soft pink glow. A frame-by-frame screen recording of hovering the sidebar went from 97 frames with a dark patch to none.
+
+### Changed
+- Less CPU, with the same picture and the same sound. On the test machine (a slow 2.3 GHz cloud CPU, the AppImage on Wayland, someone talking into the mic) Cherry went from about 15 % to about 10 % of one core on the Audio Mixer page and from 12 % to 6.4–7 % on the Welcome page; with the room quiet it stays at about 3 %, and while the window is minimised only the audio engine runs. Details in [docs/PERFORMANCE.md](docs/PERFORMANCE.md).
+  - The live microphone bar writes its pixels directly instead of drawing hundreds of one-pixel rectangles through Qt's antialiasing: about a ninth of the drawing time, same shape and colours. At 125 % and 150 % it also loses the faint vertical stripes the old drawing left between columns.
+  - The AppImage's RNNoise now picks its AVX2 or SSE4.1 code at run time: the same noise model, a third less CPU (output identical to within −89 dBFS; every voice-preset benchmark number unchanged).
+  - With a stereo microphone whose two channels carry the same sound, the noise filter runs once instead of twice. The result is bit-for-bit the same (tested).
+- Mouse-wheel scrolling glides smoothly instead of jumping a line at a time (pages and the sidebar). Sliders and knobs under a still pointer still take the wheel, and touchpads scroll as before.
+
+### Fixed (scrolling)
+- Scrolling a page with the wheel could change a volume by accident: when a slider slid under the pointer during the scroll, the next notch moved the slider instead. While a page is being scrolled (until 0.45 s after the last notch) sliders, knobs and EQ points now let the wheel through to the page.
+
+### Added
+- Application → Performance → Meter updates: **Fluid**. The level bars glide between updates at the screen's frame rate. It is the smoothest, at about twice the drawing work, so Smooth (30 updates a second) stays the default.
+
 ## [1.0.2] - 2026-12-13
 
 ### Fixed

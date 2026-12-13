@@ -8,6 +8,9 @@
 # Needs: cmake, ninja, the Qt 6 development packages (base, declarative, svg)
 # and the Qt Wayland plugin (qt6-wayland), pipewire and rnnoise development
 # files. linuxdeploy is downloaded once into build-appimage/tools.
+# Build rnnoise 0.2 with ./configure --enable-x86-rtcd: it then picks its
+# AVX2 or SSE4.1 code at run time (same model, a third less CPU per voice
+# channel than the plain C build; the script warns when that is missing).
 #
 # Qt, rnnoise and the other libraries come inside the AppImage. PipeWire's
 # client library does not: it must match the PipeWire running on the computer,
@@ -35,6 +38,10 @@ fetch linuxdeploy-plugin-appimage-x86_64.AppImage \
 cmake -S "$root" -B "$work/build" -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr \
   -DBM_BUILD_GUI=ON -DBM_BUILD_TESTS=OFF -DBM_RELEASE_LABEL="${BM_RELEASE_LABEL:-}"
 cmake --build "$work/build"
+rnn="$(ldd "$work/build/bunnymix" | awk '/librnnoise/{print $3}')"
+if [ -n "$rnn" ] && command -v objdump >/dev/null && [ "$(objdump -d "$rnn" 2>/dev/null | grep -c ymm)" = 0 ]; then
+  echo "warning: $rnn has no AVX2 code (built without --enable-x86-rtcd?): denoising will cost more CPU" >&2
+fi
 rm -rf "${appdir:?}"
 DESTDIR="$appdir" cmake --install "$work/build"
 rm -rf "${appdir:?}/usr/lib/systemd"     # the engine service is for installed copies only
