@@ -1094,3 +1094,14 @@ void Controller::resetToDefaults() {
   changed(false);
   showToast(tr("Back to the default setup"), "profiles");
 }
+
+void Controller::setTrimHook(std::function<void()> hook) {
+  trimHook_ = std::move(hook);
+  trimTimer_.setSingleShot(true);
+  trimTimer_.setInterval(2000);
+  if (!trimConnected_) {
+    connect(&trimTimer_, &QTimer::timeout, this, [this] { if (trimHook_) trimHook_(); });
+    trimConnected_ = true;
+  }
+  trimTimer_.start();   // once after start-up as well
+}

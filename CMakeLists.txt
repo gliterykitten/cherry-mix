@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 cmake_minimum_required(VERSION 3.21)
-project(bunnymix VERSION 1.0.1 LANGUAGES C CXX)
+project(bunnymix VERSION 1.0.2 LANGUAGES C CXX)
 # Shown in the app next to the version number; empty for a stable release.
 set(BM_RELEASE_LABEL "" CACHE STRING "Pre-release label shown after the version (empty for a stable release)")
 if(BM_RELEASE_LABEL)

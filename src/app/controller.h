@@ -19,6 +19,7 @@
 #include <QVariantList>
 #include <QVariantMap>
 #include <atomic>
+#include <functional>
 #include <vector>
 #include <memory>
 
@@ -174,6 +175,11 @@ class Controller : public QObject {
   /// Interface size this process started with (QT_SCALE_FACTOR is read once).
   void setUiSizeAtStart(const QString& s) { uiSizeAtStart_ = s; }
   QString uiSizeAtStart() const { return uiSizeAtStart_; }
+  /// Memory housekeeping (set by main.cpp): runs 2 s after the last page switch,
+  /// so pages that are no longer shown do not stay in memory.
+  void setTrimHook(std::function<void()> hook);
+  /// Called by the UI each time a page has been built.
+  Q_INVOKABLE void pageShown() { trimTimer_.start(); }
   int requestedQuantum() const { return s_.quantum; }
   /// Buffer size (64..2048 samples, power of two); restarts the engine.
   Q_INVOKABLE bool setQuantum(int samples);
@@ -321,7 +327,9 @@ class Controller : public QObject {
   QStringList profiles_;
   QString currentProfile_;
   QVariantList inputDevices_, outputDevices_, playbackApps_, recordingApps_, playbackTargets_, recordingTargets_;
-  QTimer tickTimer_, saveTimer_, toastTimer_;
+  QTimer tickTimer_, saveTimer_, toastTimer_, trimTimer_;
+  std::function<void()> trimHook_;
+  bool trimConnected_ = false;
   std::atomic<bool> devicesPending_{false};
   // meter ballistics, dB
   float stripDisp_[bm::kMaxStrips][3] = {};

@@ -16,6 +16,7 @@
 #include <cstdio>
 #include <cstdlib>
 #include <fstream>
+#include <malloc.h>
 #include <nlohmann/json.hpp>
 
 #include "controller.h"
@@ -71,17 +72,67 @@ QString pickRenderer(const QString& requested) {
 }  // namespace
 
 namespace {
-/// The "Interface size" pref, read from the saved state before Qt starts:
-/// QT_SCALE_FACTOR only takes effect when set before QGuiApplication.
-std::string savedUiSize() {
+/// A pref from the saved state, read before Qt starts: QT_SCALE_FACTOR and the
+/// platform's GL integration only take effect when set before QGuiApplication.
+std::string savedPref(const char* name, const std::string& fallback) {
   std::ifstream f(bm::statePath());
-  if (!f) return "large";
+  if (!f) return fallback;
   const auto j = nlohmann::json::parse(f, nullptr, false);
-  if (j.is_discarded()) return "large";
+  if (j.is_discarded()) return fallback;
   const auto* ui = j.contains("ui") ? &j["ui"] : nullptr;
-  if (!ui || !ui->contains("prefs") || !(*ui)["prefs"].contains("uiSize")) return "large";
-  const auto& v = (*ui)["prefs"]["uiSize"];
-  return v.is_string() ? v.get<std::string>() : "large";
+  if (!ui || !ui->contains("prefs") || !(*ui)["prefs"].contains(name)) return fallback;
+  const auto& v = (*ui)["prefs"][name];
+  return v.is_string() ? v.get<std::string>() : fallback;
+}
+std::string savedUiSize() { return savedPref("uiSize", "large"); }
+
+/// The renderer as main() will pick it, worked out before QGuiApplication from
+/// the same sources: --renderer, $BM_RENDERER, the saved Performance setting.
+QString earlyRenderer(int argc, char** argv) {
+  QString wanted;
+  for (int i = 1; i < argc; ++i) {
+    const QString a = QString::fromLocal8Bit(argv[i]);
+    if (a == QLatin1String("--renderer") && i + 1 < argc) wanted = QString::fromLocal8Bit(argv[i + 1]);
+    else if (a.startsWith(QLatin1String("--renderer="))) wanted = a.mid(11);
+  }
+  if (wanted.isEmpty()) wanted = qEnvironmentVariable("BM_RENDERER");
+  if (wanted.isEmpty()) wanted = QString::fromStdString(savedPref("renderer", "auto"));
+  return pickRenderer(wanted);
+}
+
+/// With the software renderer Cherry never draws with OpenGL, but Qt's Wayland
+/// and X11 plugins still open EGL/GLX at startup, which loads the GPU driver
+/// (Mesa, and with it LLVM): tens of MB that are never used. Skip that.
+/// BM_NO_GL marks variables we set ourselves, so "Restart Cherry" after
+/// switching to GPU drops them again; a value the user set is left alone.
+void skipGlWhenSoftware(const QString& rend) {
+  const bool ours = !qEnvironmentVariableIsEmpty("BM_NO_GL");
+  if (rend == QLatin1String("software")) {
+    if (ours || qEnvironmentVariableIsEmpty("QT_WAYLAND_CLIENT_BUFFER_INTEGRATION")) {
+      qputenv("QT_WAYLAND_CLIENT_BUFFER_INTEGRATION", "none");
+      qputenv("BM_NO_GL", "1");
+    }
+    if (ours || qEnvironmentVariableIsEmpty("QT_XCB_GL_INTEGRATION")) {
+      qputenv("QT_XCB_GL_INTEGRATION", "none");
+      qputenv("BM_NO_GL", "1");
+    }
+  } else if (ours) {
+    qunsetenv("QT_WAYLAND_CLIENT_BUFFER_INTEGRATION");
+    qunsetenv("QT_XCB_GL_INTEGRATION");
+    qunsetenv("BM_NO_GL");
+  }
+}
+
+/// Qt reports the skipped integration as a warning; it is on purpose, so keep
+/// it out of the log. Everything else goes to Qt's normal handler.
+QtMessageHandler previousHandler = nullptr;
+void quietHandler(QtMsgType type, const QMessageLogContext& ctx, const QString& msg) {
+  if (type == QtWarningMsg && ctx.category && qstrcmp(ctx.category, "qt.qpa.wayland") == 0 &&
+      (msg.startsWith(QLatin1String("Failed to load client buffer integration")) ||
+       msg.startsWith(QLatin1String("Available client buffer integrations"))))
+    return;
+  if (previousHandler) previousHandler(type, ctx, msg);
+  else std::fprintf(stderr, "%s\n", qPrintable(qFormatLogMessage(type, ctx, msg)));
 }
 const char* uiScaleFor(const std::string& size) {
   if (size == "normal") return "1";
@@ -92,6 +143,10 @@ const char* uiScaleFor(const std::string& size) {
 }  // namespace
 
 int main(int argc, char** argv) {
+  // At most two malloc arenas: Cherry's GUI threads allocate little, and the
+  // default (8 per core) keeps freed memory spread over many arenas. The audio
+  // thread does not allocate, so this costs nothing there.
+  mallopt(M_ARENA_MAX, 2);
   // X11 window class "cherry" (as StartupWMClass in cherry.desktop), whatever the
   // binary is called: bunnymix, the cherry link, or AppRun inside the AppImage.
   if (qEnvironmentVariableIsEmpty("RESOURCE_NAME")) qputenv("RESOURCE_NAME", "cherry");
@@ -104,6 +159,8 @@ int main(int argc, char** argv) {
     qputenv("QT_SCALE_FACTOR", uiScaleFor(uiSize));
     qputenv("BM_UI_SCALE", "1");
   }
+  skipGlWhenSoftware(earlyRenderer(argc, argv));
+  previousHandler = qInstallMessageHandler(quietHandler);
   QGuiApplication app(argc, argv);
   // The app is called Cherry; "bunnymix" stays as the internal name (binary,
   // config folder, PipeWire node names), so existing setups keep working.
@@ -204,16 +261,29 @@ int main(int argc, char** argv) {
   engine.rootContext()->setContextProperty("bm", &controller);
   engine.rootContext()->setContextProperty("startPage", start);
   engine.rootContext()->setContextProperty("keepGeometry", keepGeometry);
+  // --size WxH: the window opens at that size (set before it is shown, so it
+  // never appears at the default size first).
+  QSize startSize;
+  if (cli.isSet(size)) {
+    const auto parts = cli.value(size).split('x');
+    if (parts.size() == 2) startSize = QSize(parts[0].toInt(), parts[1].toInt());
+  }
+  engine.rootContext()->setContextProperty("startSize", startSize);
+  // Memory housekeeping, 2 s after the last page switch: free the QML of pages
+  // that are no longer shown (a page is rebuilt from the compiled cache when it
+  // is opened again) and hand the freed heap back to the system. Nothing on
+  // screen or in the audio changes.
+  controller.setTrimHook([&engine] {
+    engine.collectGarbage();
+    engine.trimComponentCache();
+    malloc_trim(0);
+  });
   engine.load(QUrl(QStringLiteral("qrc:/qml/Main.qml")));
   if (engine.rootObjects().isEmpty()) return 1;
   auto* win = qobject_cast<QQuickWindow*>(engine.rootObjects().first());
   if (win && !cli.isSet(shot)) new ExposureWatch(win, &controller);
   if (win && cli.isSet(minimized) && !cli.isSet(shot)) win->showMinimized();
 
-  if (win && cli.isSet(size)) {
-    const auto parts = cli.value(size).split('x');
-    if (parts.size() == 2) win->resize(parts[0].toInt(), parts[1].toInt());
-  }
   if (win && cli.isSet(shot)) {
     const QString file = cli.value(shot);
     QTimer::singleShot(cli.value(delay).toInt(), win, [win, file] {

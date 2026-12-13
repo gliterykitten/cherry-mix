@@ -2,6 +2,13 @@
 
 All notable changes to Cherry are listed here. Versions follow [Semantic Versioning](https://semver.org/).
 
+## [1.0.2] - 2026-12-13
+
+### Fixed
+- Memory: with the software renderer (the default), Qt still opened the graphics driver at startup on Wayland, which loads Mesa and LLVM although Cherry never draws with OpenGL. Cherry now skips that when it uses the software renderer. The AppImage on a Wayland desktop, same window: 146–147 MB → 94–102 MB. GPU mode is unchanged and still loads the driver it needs.
+- Memory: pages you leave no longer stay in memory. Two seconds after the last page switch Cherry frees the pages that are not shown and returns freed memory to the system (after visiting every page twice: 98 MB → 85 MB). Pages still open in under 40 ms, and nothing on screen or in the audio changes.
+- `--size WxH` now sets the window size before the window is shown, instead of resizing it right after (the navigation test could see the default size first).
+
 ## [1.0.1] - 2026-12-13
 
 ### Changed

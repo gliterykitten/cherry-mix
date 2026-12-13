@@ -18,7 +18,8 @@ Window {
     // screen, so it is capped to the screen's free area.
     readonly property int freeW: Screen.desktopAvailableWidth > 400 ? Screen.desktopAvailableWidth - 40 : 1280
     readonly property int freeH: Screen.desktopAvailableHeight > 300 ? Screen.desktopAvailableHeight - 40 : 820
-    width: Math.min(1280, freeW); height: Math.min(820, freeH)
+    width: startSize.width > 0 ? startSize.width : Math.min(1280, freeW)
+    height: startSize.height > 0 ? startSize.height : Math.min(820, freeH)
     minimumWidth: Math.min(900, freeW); minimumHeight: Math.min(600, freeH)
     visible: true
     color: "transparent"          // a compositor (e.g. Hyprland) can blur behind us
@@ -689,6 +690,7 @@ Window {
                         opacity: win.ready ? 1 : 0.35
                         Behavior on opacity { NumberAnimation { duration: Theme.slow } }
                         onLoaded: {
+                            bm.pageShown()
                             console.info(Theme.navLog, "shown", win.shown, item ? item.toString().split("_")[0].split("(")[0] : "")
                             sliderReport.restart()
                             // page, its QML type, its group, ms from the click to the page being built

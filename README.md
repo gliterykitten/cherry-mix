@@ -62,22 +62,22 @@ Cherry needs a Linux desktop running **PipeWire**, which is the default on Arch,
 
 ### Option A: AppImage (any distro, recommended)
 
-**1. Download** [`Cherry-1.0.1-x86_64.AppImage`](https://github.com/gliterykitten/cherry-mix/raw/download/Cherry-1.0.1-x86_64.AppImage) (also on the [Releases](https://github.com/gliterykitten/cherry-mix/releases) page), or in a terminal:
+**1. Download** [`Cherry-1.0.2-x86_64.AppImage`](https://github.com/gliterykitten/cherry-mix/raw/download/Cherry-1.0.2-x86_64.AppImage) (also on the [Releases](https://github.com/gliterykitten/cherry-mix/releases) page), or in a terminal:
 
 ```bash
-curl -LO https://github.com/gliterykitten/cherry-mix/raw/download/Cherry-1.0.1-x86_64.AppImage
+curl -LO https://github.com/gliterykitten/cherry-mix/raw/download/Cherry-1.0.2-x86_64.AppImage
 ```
 
 **2. Make it executable:**
 
 ```bash
-chmod +x Cherry-1.0.1-x86_64.AppImage
+chmod +x Cherry-1.0.2-x86_64.AppImage
 ```
 
 **3. Add it to your app menu and start it:**
 
 ```bash
-./Cherry-1.0.1-x86_64.AppImage --install-menu-entry
+./Cherry-1.0.2-x86_64.AppImage --install-menu-entry
 ```
 
 From now on, open **Cherry** from your app launcher like any other app. You can also add or remove the menu entry inside Cherry, under **General → General → App menu**. If you move the AppImage, open it once from the new place and the menu entry follows it.
@@ -193,6 +193,7 @@ The background engine uses the setup saved by the window. Only one of the two ca
 | Cherry isn't in the app menu after `--install-menu-entry` | Some launchers rescan only at login: log out and back in |
 | Text is too small or too big | **General → Appearance → Interface size**, then **Restart Cherry** |
 | The window is blank or white | Start it with `--renderer software` and set **Application → Performance → Renderer** to Automatic or Software |
+| Cherry uses a lot of memory (200 MB or more) | Check **Application → Performance → Renderer**: Automatic uses about 95 MB; GPU loads your graphics driver and can use more than twice that |
 
 ## Features
 

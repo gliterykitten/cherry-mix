@@ -326,6 +326,52 @@ moving, the software renderer has 56 % more pixels to repaint, so the
 and 100 % brings it back to the 1.0.0 cost. The engine and the latency do not
 change (engine 1.9–2.3 % idle, mic chain 32.96 ms in both runs).
 
+## Memory with the software renderer (1.0.2, measured)
+
+With the software renderer Cherry never draws with OpenGL, yet Qt's Wayland
+plugin still opened EGL at startup, which loads the GPU driver: on this
+machine Mesa's `libgallium` and the 40 MB `libLLVM`, on a desktop with a GPU
+its own driver. Since 1.0.2 Cherry sets `QT_WAYLAND_CLIENT_BUFFER_INTEGRATION=none`
+and `QT_XCB_GL_INTEGRATION=none` before Qt starts whenever it picks the
+software renderer. Same build, a 1600x1025 window (125 %) on a headless
+Wayland desktop (sway) with PipeWire running, 8–12 s after start:
+
+| Case | GPU driver loaded | Memory (RSS) | PSS |
+|---|---|---|---|
+| 1.0.1 (software renderer) | yes | 139–140 MB | 127–130 MB |
+| **1.0.2 (software renderer)** | **no** | **92–98 MB** | **80–84 MB** |
+| 1.0.2, GPU renderer (llvmpipe here) | yes | 264 MB | 241 MB |
+
+The AppImage (which brings its own Qt), same desktop and window, runs
+alternated:
+
+| AppImage | Memory (RSS) | PSS |
+|---|---|---|
+| 1.0.1 | 146–147 MB | 133–137 MB |
+| **1.0.2** | **94–102 MB** | **81–89 MB** |
+
+About 23–29 MB of what is left is the window's own pixel buffers shared with
+the compositor (`wayland-shm`), which grow with the window size. On X11 Qt
+does not open GLX early, so nothing changes there (76 MB either way).
+Values set by the user win, and "Restart Cherry" after switching to GPU drops
+the variables again (`BM_NO_GL` marks the ones Cherry set).
+
+Pages you leave used to stay in memory: QML keeps every compiled page, and
+glibc keeps freed heap. Visiting all 19 pages twice (real clicks, X11, 125 %)
+took Cherry from 76 MB to 98 MB, and it stayed there. Since 1.0.2, 2 s after
+the last page switch Cherry runs `collectGarbage()`, `trimComponentCache()`
+and `malloc_trim(0)`, and it limits malloc to two arenas:
+
+| | Start | After 2 × 19 pages | 20 s later |
+|---|---|---|---|
+| before | 76–77 MB | 98 MB | 98 MB |
+| 1.0.2 | 75 MB | 97–98 MB | **85 MB** |
+
+Opening a page again rebuilds it from the compiled cache: the slowest page
+switch went from 37 ms to 39 ms (the navigation test allows 250 ms). On
+Wayland Cherry now starts at about 90 MB RSS (75–79 MB PSS), of which
+23 MB is the window's picture shared with the compositor.
+
 ## Limits of these numbers
 
 - **No real GPU was available.** On a desktop with a GPU, Cherry uses the

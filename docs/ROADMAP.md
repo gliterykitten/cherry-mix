@@ -210,6 +210,11 @@ Future idea: RNNoise needs 480-sample frames, which costs 10 ms of framing delay
 - Tests: `test_controller` (settings schema and validation, defaults not written, survive profile loads, resets and restarts, notification filtering, the autostart file, buffer size limits, both windows' visibility), `run_e2e_nav.py` (Settings opens the window; at two main-window sizes a real click on each of the four groups, checking that it is marked and every open group lists exactly its pages under it, then on each of its pages; folding and unfolding a group while the others stay open; the pinned About row; a group reopens on its last page; Ctrl+Page Down, Alt+Down and Ctrl+1; search, a click on a result and Escape ending it; every switch on screen within 250 ms; Escape closes the window, Ctrl+, reopens it on the last page, and real clicks on a theme tile and a notification switch change `state.json`). The restart hand-over was checked by hand: the new process waits for the old instance lock, then takes it.
 - 🔍 To verify on CachyOS: the settings window under KWin and Hyprland (placement, focus, blur with translucency), "Launch at login" on a real session, and the renderer switch on a real GPU.
 
+### Cherry 1.0.2: less memory with the software renderer ✅
+
+- With the software renderer, Qt's Wayland plugin still initialised EGL at startup, loading the GPU driver (Mesa, LLVM) that is never used. Cherry now sets `QT_WAYLAND_CLIENT_BUFFER_INTEGRATION=none` and `QT_XCB_GL_INTEGRATION=none` before Qt starts when the software renderer is picked: 139 MB → 98 MB RSS on Wayland. Values the user set win, and "Restart Cherry" into GPU mode drops them again.
+- Memory housekeeping 2 s after the last page switch: `collectGarbage()`, `trimComponentCache()` and `malloc_trim(0)`, plus at most two malloc arenas. After visiting all 19 pages twice: 98 MB → 85 MB.
+
 ### Cherry 1.0.1: no more white window, bigger interface, calmer labels ✅
 
 - **Calmer labels**: the letter-spaced ALL-CAPS labels (group names, "INPUT LEVEL", knob labels like "THRESH") are now sentence case with full words ("Threshold"). The typeface stays Rubik.
