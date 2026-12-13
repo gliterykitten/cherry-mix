@@ -1,0 +1,16 @@
+[Unit]
+Description=Cherry audio engine (headless)
+Documentation=file:///usr/share/doc/bunnymix/README.md
+After=pipewire.service wireplumber.service
+Requires=pipewire.service
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/bunnymix-engine
+Restart=on-failure
+RestartSec=2
+# Real-time scheduling comes from PipeWire's RT module / rtkit.
+Nice=-11
+
+[Install]
+WantedBy=default.target

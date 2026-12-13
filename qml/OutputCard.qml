@@ -1,0 +1,94 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// One output (A, a real device) or virtual microphone (B) in the Audio Mixer.
+import QtQuick
+import "."
+import "controls"
+
+Rectangle {
+    id: card
+    required property int bi
+    readonly property var b: { bm.revision; return bm.bus(bi) }
+    readonly property bool isA: b.isA === true
+    readonly property color accent: isA ? Theme.pink : Theme.lavender
+    property int tickRef: bm.tick
+
+    implicitHeight: col.implicitHeight + 24
+    radius: Theme.radius
+    color: Theme.panel
+    border.color: Theme.lineSoft
+    SoftShadow { radius: card.radius; strength: 0.9; lift: 3 }
+
+    Column {
+        id: col
+        x: 12; y: 12; width: parent.width - 24
+        spacing: 8
+        Item {
+            width: parent.width; height: 28
+            Rectangle {
+                id: tile
+                width: 28; height: 28; radius: 8
+                color: Theme.alpha(card.accent, 0.6)
+                Text { anchors.centerIn: parent; text: card.b.name; color: card.isA ? Theme.roseText : Theme.lilacText
+                       font.family: Theme.display; font.pixelSize: Theme.fs; font.weight: Font.DemiBold }
+            }
+            Column {
+                anchors.left: tile.right; anchors.leftMargin: 9; anchors.right: pills.left; anchors.rightMargin: 8
+                anchors.verticalCenter: parent.verticalCenter
+                TextInput {
+                    width: parent.width
+                    text: card.b.label
+                    color: Theme.text; font.family: Theme.font; font.pixelSize: Theme.fs + 1; font.weight: Font.DemiBold
+                    clip: true; selectByMouse: true; maximumLength: 24
+                    selectionColor: Theme.pink; selectedTextColor: Theme.text
+                    onEditingFinished: bm.setBusLabel(card.bi, text)
+                }
+                Text {
+                    width: parent.width; elide: Text.ElideRight
+                    text: card.isA ? "Output to a speaker or headset" : "Apps record from “Cherry " + card.b.label + "”"
+                    color: card.isA ? Theme.roseText : Theme.lilacText
+                    font.family: Theme.font; font.pixelSize: Theme.fsTiny; font.weight: Font.DemiBold
+                }
+            }
+            Row {
+                id: pills
+                anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter
+                spacing: 5
+                Pill { text: "Mute"; checked: card.b.mute; accent: Theme.rose; textOn: Theme.onStrong
+                       onClicked: bm.setBus(card.bi, "mute", !card.b.mute) }
+                Pill { text: "Mono"; checked: card.b.mono; accent: Theme.lavender; onClicked: bm.setBus(card.bi, "mono", !card.b.mono) }
+                Pill { text: "Limit"; checked: card.b.limiterOn; accent: Theme.lilac; textOn: Theme.onStrong
+                       tip: "Safety limiter at " + Theme.db(card.b.ceilingDb || -1)
+                       onClicked: bm.setBus(card.bi, "limiterOn", !card.b.limiterOn) }
+            }
+        }
+        Select {
+            visible: card.isA
+            width: parent.width
+            model: bm.outputDevices
+            value: card.b.target
+            placeholder: "Pick an output…"
+            emptyText: "No outputs found"
+            onPicked: (name) => bm.setBusTarget(card.bi, name)
+        }
+        Column {
+            width: parent.width; spacing: 4
+            HMeter { width: parent.width; height: 6
+                     value: { card.tickRef; return bm.busMeter(card.bi, 0) } peak: { card.tickRef; return bm.busPeak(card.bi, 0) } }
+            HMeter { width: parent.width; height: 6
+                     value: { card.tickRef; return bm.busMeter(card.bi, 1) } peak: { card.tickRef; return bm.busPeak(card.bi, 1) } }
+        }
+        Item {
+            width: parent.width; height: 28
+            Text { id: vl; text: "Volume"; width: 58; color: Theme.textDim; font.family: Theme.font; font.pixelSize: Theme.fsSmall
+                   font.weight: Font.DemiBold; anchors.verticalCenter: parent.verticalCenter }
+            HSlider {
+                anchors.left: vl.right; anchors.right: parent.right
+                anchors.verticalCenter: parent.verticalCenter
+                name: card.b.label + " volume"
+                value: card.b.fader; dimmed: card.b.mute
+                valueText: Theme.gain(card.b.gainDb)
+                onMoved: (v) => bm.setBus(card.bi, "fader", v)
+            }
+        }
+    }
+}

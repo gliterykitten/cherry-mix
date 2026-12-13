@@ -1,0 +1,53 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Settings > Appearance: window, decorations, motion.
+import QtQuick
+import "../controls"
+import ".."
+
+Page {
+    id: page
+
+    Card {
+        width: page.innerWidth
+        title: "Window"; icon: "qrc:/assets/icons/app.svg"
+        SettingRow {
+            title: "Translucent background"
+            description: "Lets a compositor that supports it (KDE Plasma, Hyprland) blur the desktop softly behind Cherry."
+            Switch { checked: bm.prefs.translucent; onToggled: (v) => bm.setPref("translucent", v) }
+        }
+        SettingRow {
+            divider: false
+            title: "Cherry decorations"
+            description: "Small hand-drawn cherries, branches and leaves beside titles and on the home page."
+            Switch { checked: bm.prefs.decorations; onToggled: (v) => bm.setPref("decorations", v) }
+        }
+    }
+
+    Card {
+        width: page.innerWidth
+        title: "Motion"; icon: "qrc:/assets/icons/sparkle.svg"
+        SettingRow {
+            divider: false
+            title: "Animations"
+            description: bm.prefs.motion === "off" ? "Everything changes instantly."
+                       : bm.prefs.motion === "reduced" ? "Transitions are quicker and shorter."
+                       : "Gentle fades and slides when things change. Nothing moves while you are not doing anything."
+            Segmented { model: [ { id: "full", text: "Full" }, { id: "reduced", text: "Reduced" }, { id: "off", text: "Off" } ]
+                        current: bm.prefs.motion; onPicked: (id) => bm.setPref("motion", id) }
+        }
+    }
+
+    Card {
+        width: page.innerWidth
+        title: "More looks"; icon: "qrc:/assets/icons/palette.svg"
+        SettingRow {
+            divider: false
+            title: "Colours"; description: "Three shades of pink are in Theme. Slider size and feel are in Slider Customization."
+            Row {
+                spacing: 8
+                IconButton { text: "Theme"; icon: "qrc:/assets/icons/palette.svg"; onClicked: page.navigate("theme") }
+                IconButton { text: "Sliders"; icon: "qrc:/assets/icons/tune.svg"; onClicked: page.navigate("sliders") }
+            }
+        }
+    }
+}

@@ -1,0 +1,13 @@
+singleton Theme 1.0 Theme.qml
+ModuleCard 1.0 ModuleCard.qml
+EqEditor 1.0 EqEditor.qml
+Welcome 1.0 Welcome.qml
+ProfileMenu 1.0 ProfileMenu.qml
+MicBar 1.0 MicBar.qml
+ChannelPicker 1.0 ChannelPicker.qml
+ChannelCard 1.0 ChannelCard.qml
+OutputCard 1.0 OutputCard.qml
+ModuleGrid 1.0 ModuleGrid.qml
+AppRouting 1.0 AppRouting.qml
+VoiceChainCard 1.0 VoiceChainCard.qml
+Toast 1.0 Toast.qml

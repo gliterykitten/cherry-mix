@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=Cherry
+GenericName=Audio Mixer & Voice Studio
+Comment=PipeWire mixer with noise reduction, voice processing and virtual microphones
+Exec=bunnymix
+Icon=cherry
+Terminal=false
+StartupNotify=true
+Categories=AudioVideo;Audio;Mixer;
+Keywords=mixer;pipewire;microphone;noise;equalizer;virtual;obs;discord;voice;
+StartupWMClass=cherry

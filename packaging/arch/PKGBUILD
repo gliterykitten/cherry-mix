@@ -1,0 +1,41 @@
+# Maintainer: Ruby <rubythedoll>
+# Cherry — PipeWire mixer & voice studio for Arch Linux / CachyOS.
+#
+# Build from a source tarball next to this file:
+#   ./build-package.sh          (makes the tarball from the repo, then runs makepkg -si)
+
+pkgname=bunnymix
+pkgver=1.0.0
+pkgrel=1
+pkgdesc="Cherry: a PipeWire mixer and voice studio with noise reduction, EQ and virtual microphones"
+arch=('x86_64' 'aarch64')
+url="https://rubythedoll.netlify.app/"
+license=('GPL-3.0-or-later')
+depends=('pipewire' 'rnnoise' 'qt6-base' 'qt6-declarative' 'qt6-svg' 'gcc-libs' 'glibc')
+makedepends=('cmake' 'ninja' 'nlohmann-json' 'pkgconf')
+optdepends=('wireplumber: move apps between devices from the App Routing panel'
+            'python-scipy: run the audio quality and end-to-end tests'
+            'python-numpy: run the audio quality and end-to-end tests'
+            'espeak-ng: speech material for the noise suppression benchmark')
+source=("$pkgname-$pkgver.tar.gz")
+sha256sums=('SKIP')
+
+build() {
+  cmake -S "$pkgname-$pkgver" -B build -G Ninja \
+    -DCMAKE_BUILD_TYPE=Release \
+    -DCMAKE_INSTALL_PREFIX=/usr \
+    -DBM_BUILD_GUI=ON \
+    -DBM_BUILD_TESTS=ON
+  cmake --build build
+}
+
+check() {
+  ctest --test-dir build --output-on-failure
+}
+
+package() {
+  DESTDIR="$pkgdir" cmake --install build
+  install -Dm644 "$pkgname-$pkgver/README.md" "$pkgdir/usr/share/doc/$pkgname/README.md"
+  install -Dm644 "$pkgname-$pkgver/docs/ARCHITECTURE.md" "$pkgdir/usr/share/doc/$pkgname/ARCHITECTURE.md"
+  install -Dm644 "$pkgname-$pkgver/assets/fonts/Rubik-OFL.txt" "$pkgdir/usr/share/licenses/$pkgname/Rubik-OFL.txt"
+}

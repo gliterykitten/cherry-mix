@@ -1,0 +1,132 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Devices: real hardware, Cherry's own virtual devices, and the engine.
+import QtQuick
+import "../controls"
+import ".."
+
+Page {
+    id: page
+    property int tickRef: bm.tick
+    readonly property int n: Math.min(2, columns(460))
+
+    component KV: Item {
+        property string k
+        property string v
+        width: parent ? parent.width : 200; height: 26
+        Text { text: parent.k; color: Theme.textDim; font.family: Theme.font; font.pixelSize: Theme.fsSmall; anchors.verticalCenter: parent.verticalCenter }
+        Text { anchors.right: parent.right; text: parent.v; color: Theme.text; font.family: Theme.font; font.pixelSize: Theme.fsSmall + 1
+               font.weight: Font.DemiBold; anchors.verticalCenter: parent.verticalCenter }
+    }
+
+    Grid {
+        columns: page.n; spacing: Theme.gap; width: page.innerWidth
+        Card {
+            width: page.colWidth(page.n)
+            title: "Microphones & inputs"; subtitle: "Real devices Cherry listens to"
+            icon: "qrc:/assets/icons/mic.svg"
+            Repeater {
+                model: bm.hwCount
+                Column {
+                    required property int index
+                    readonly property var s: { bm.revision; return bm.strip(index) }
+                    width: parent.width; spacing: 6
+                    Text { text: s.label; color: Theme.text; font.family: Theme.font; font.pixelSize: Theme.fs; font.weight: Font.DemiBold }
+                    Select { width: parent.width; height: 32; model: bm.inputDevices; value: s.target
+                             placeholder: "Pick a microphone…"; emptyText: "No microphones found"
+                             onPicked: (name) => bm.setStripTarget(index, name) }
+                    HMeter { width: parent.width; height: 5; value: { page.tickRef; return bm.stripMeter(index, 2) } }
+                }
+            }
+        }
+        Card {
+            width: page.colWidth(page.n)
+            title: "Outputs"; subtitle: "Speakers and headsets you listen on"
+            icon: "qrc:/assets/icons/headphones.svg"
+            Repeater {
+                model: bm.aCount
+                Column {
+                    required property int index
+                    readonly property var b: { bm.revision; return bm.bus(index) }
+                    width: parent.width; spacing: 6
+                    Text { text: b.name + " · " + b.label; color: Theme.text; font.family: Theme.font; font.pixelSize: Theme.fs; font.weight: Font.DemiBold }
+                    Select { width: parent.width; height: 32; model: bm.outputDevices; value: b.target
+                             placeholder: "Pick an output…"; emptyText: "No outputs found"
+                             onPicked: (name) => bm.setBusTarget(index, name) }
+                    HMeter { width: parent.width; height: 5; value: { page.tickRef; return bm.busMeter(index, 0) } }
+                }
+            }
+        }
+    }
+
+    Card {
+        width: page.innerWidth
+        title: "Cherry virtual devices"; icon: "qrc:/assets/icons/devices.svg"; accent: Theme.lavender
+        subtitle: "These appear in every app's sound settings. Rename them here."
+        headerRight: IconButton { visible: bm.needsRestart; primary: true; icon: "qrc:/assets/icons/refresh.svg"; text: "Apply new names"
+                                  onClicked: bm.restartEngine() }
+        Grid {
+            id: vg
+            readonly property int n: Math.min(2, Math.max(1, Math.floor(width / 380)))
+            width: parent.width; columns: n; columnSpacing: 28; rowSpacing: 8
+            Column {
+                width: (vg.width - (vg.n - 1) * 28) / vg.n; spacing: 8
+                Text { text: "APPS PLAY INTO"; color: Theme.textFaint; font.family: Theme.font; font.pixelSize: Theme.fsMicro
+                       font.weight: Font.Bold; font.letterSpacing: 0.9 }
+                Repeater {
+                    model: bm.virtualCount
+                    Rectangle {
+                        required property int index
+                        readonly property var s: { bm.revision; return bm.strip(bm.hwCount + index) }
+                        width: parent.width; height: 40; radius: 12; color: Theme.alpha(Theme.lavender, 0.22); border.color: Theme.lineSoft
+                        Text { id: pre; x: 12; anchors.verticalCenter: parent.verticalCenter; text: "Cherry"
+                               color: Theme.textDim; font.family: Theme.font; font.pixelSize: Theme.fs }
+                        TextInput { anchors.left: pre.right; anchors.leftMargin: 5; anchors.right: parent.right; anchors.rightMargin: 12
+                                    anchors.verticalCenter: parent.verticalCenter; text: s.label; maximumLength: 24; clip: true; selectByMouse: true
+                                    color: Theme.text; font.family: Theme.font; font.pixelSize: Theme.fs; font.weight: Font.DemiBold
+                                    selectionColor: Theme.pink; selectedTextColor: Theme.text
+                                    onEditingFinished: bm.setStripLabel(bm.hwCount + index, text) }
+                    }
+                }
+            }
+            Column {
+                width: (vg.width - (vg.n - 1) * 28) / vg.n; spacing: 8
+                Text { text: "APPS RECORD FROM"; color: Theme.textFaint; font.family: Theme.font; font.pixelSize: Theme.fsMicro
+                       font.weight: Font.Bold; font.letterSpacing: 0.9 }
+                Repeater {
+                    model: bm.bCount
+                    Rectangle {
+                        required property int index
+                        readonly property var b: { bm.revision; return bm.bus(bm.aCount + index) }
+                        width: parent.width; height: 40; radius: 12; color: Theme.alpha(Theme.lavender, 0.22); border.color: Theme.lineSoft
+                        Text { id: pre2; x: 12; anchors.verticalCenter: parent.verticalCenter; text: "Cherry"
+                               color: Theme.textDim; font.family: Theme.font; font.pixelSize: Theme.fs }
+                        TextInput { anchors.left: pre2.right; anchors.leftMargin: 5; anchors.right: parent.right; anchors.rightMargin: 12
+                                    anchors.verticalCenter: parent.verticalCenter; text: b.label; maximumLength: 24; clip: true; selectByMouse: true
+                                    color: Theme.text; font.family: Theme.font; font.pixelSize: Theme.fs; font.weight: Font.DemiBold
+                                    selectionColor: Theme.pink; selectedTextColor: Theme.text
+                                    onEditingFinished: bm.setBusLabel(bm.aCount + index, text) }
+                    }
+                }
+            }
+        }
+    }
+
+    Card {
+        width: page.innerWidth
+        title: "Audio engine"; icon: "qrc:/assets/icons/power.svg"
+        subtitle: "One PipeWire node does all the mixing in a single cycle"
+        headerRight: IconButton { visible: !bm.anotherInstance; icon: "qrc:/assets/icons/refresh.svg"; text: "Restart engine"; onClicked: bm.restartEngine() }
+        Grid {
+            id: eg
+            readonly property int n: Math.min(3, Math.max(1, Math.floor(width / 300)))
+            width: parent.width; columns: n; columnSpacing: 36
+            KV { width: (eg.width - (eg.n - 1) * 36) / eg.n; k: "State"; v: bm.engineState }
+            KV { width: (eg.width - (eg.n - 1) * 36) / eg.n; k: "Sample rate"; v: bm.sampleRate ? (bm.sampleRate / 1000) + " kHz" : "—" }
+            KV { width: (eg.width - (eg.n - 1) * 36) / eg.n; k: "Buffer"
+                 v: bm.quantum && bm.sampleRate ? bm.quantum + " samples · " + (bm.quantum * 1000 / bm.sampleRate).toFixed(1) + " ms" : "—" }
+            KV { width: (eg.width - (eg.n - 1) * 36) / eg.n; k: "Graph + processing latency"; v: bm.latencyMs.toFixed(1) + " ms" }
+            KV { width: (eg.width - (eg.n - 1) * 36) / eg.n; k: "DSP load"; v: (bm.dspLoad * 100).toFixed(1) + " %" }
+            KV { width: (eg.width - (eg.n - 1) * 36) / eg.n; k: "Connections"; v: String(bm.linkCount) }
+        }
+    }
+}
