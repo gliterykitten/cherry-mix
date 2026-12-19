@@ -8,7 +8,7 @@ Page {
     id: home
     readonly property int micStrip: bm.micStrip
     readonly property var mic: { bm.revision; return bm.strip(micStrip) }
-    property int tickRef: bm.tick
+    readonly property QtObject micMeter: bm.meterPoint(false, home.micStrip, 2)
     readonly property string greeting: {
         const h = new Date().getHours()
         return h < 5 ? "Good night" : h < 12 ? "Good morning" : h < 18 ? "Good afternoon" : "Good evening"
@@ -84,8 +84,8 @@ Page {
                         return t.length ? t + " (not connected)" : "No microphone chosen" }
                 color: Theme.text; font.family: Theme.font; font.pixelSize: Theme.fs; font.weight: Theme.wStrong
             }
-            HMeter { width: parent.width; height: 8; value: { home.tickRef; return bm.stripMeter(home.micStrip, 2) }
-                     peak: { home.tickRef; return bm.stripPeak(home.micStrip, 2) } }
+            HMeter { width: parent.width; height: 8; value: home.micMeter ? home.micMeter.value : 0
+                     peak: home.micMeter ? home.micMeter.peak : 0 }
             Text { text: (home.mic.activeModules || 0) + " voice effects on" + (home.mic.denoiseOn ? " · AI Denoise on" : "")
                    color: Theme.textDim; font.family: Theme.labelFont; font.weight: Theme.wLabel; font.pixelSize: Theme.fsSmall }
             Flow {
@@ -118,7 +118,7 @@ Page {
                            font.family: Theme.font; font.pixelSize: Theme.fs; font.weight: Theme.wStrong }
                     HMeter { anchors.left: nm.right; anchors.leftMargin: 10; anchors.right: parent.right
                              anchors.verticalCenter: parent.verticalCenter; anchors.verticalCenterOffset: 10; height: 4
-                             value: { home.tickRef; return bm.busMeter(bi, 0) } }
+                             readonly property QtObject mp: bm.meterPoint(true, bi, 0); value: mp ? mp.value : 0 }
                 }
             }
         }

@@ -5,7 +5,7 @@
 #   ./build-package.sh          (makes the tarball from the repo, then runs makepkg -si)
 
 pkgname=bunnymix
-pkgver=1.2.0
+pkgver=1.2.1
 pkgrel=1
 pkgdesc="Cherry: a PipeWire mixer and voice studio with noise reduction, EQ and virtual microphones"
 arch=('x86_64' 'aarch64')
@@ -14,6 +14,7 @@ license=('GPL-3.0-or-later')
 depends=('pipewire' 'rnnoise' 'qt6-base' 'qt6-declarative' 'qt6-svg' 'gcc-libs' 'glibc')
 makedepends=('cmake' 'ninja' 'nlohmann-json' 'pkgconf')
 optdepends=('wireplumber: move apps between devices from the App Routing panel'
+            'qt6-imageformats: WebP pictures as the background'
             'python-scipy: run the audio quality and end-to-end tests'
             'python-numpy: run the audio quality and end-to-end tests'
             'espeak-ng: speech material for the noise suppression benchmark')

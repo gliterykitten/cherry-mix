@@ -6,7 +6,8 @@
 #   BM_RELEASE_LABEL=rc1 packaging/appimage/build-appimage.sh   (pre-release label)
 #
 # Needs: cmake, ninja, the Qt 6 development packages (base, declarative, svg)
-# and the Qt Wayland plugin (qt6-wayland), pipewire and rnnoise development
+# the Qt Wayland plugin (qt6-wayland), the Qt image plugins for WebP
+# (qt6-image-formats-plugins), pipewire and rnnoise development
 # files. linuxdeploy is downloaded once into build-appimage/tools.
 # Build rnnoise 0.2 with ./configure --enable-x86-rtcd: it then picks its
 # AVX2 or SSE4.1 code at run time (same model, a third less CPU per voice
@@ -54,6 +55,8 @@ qtbin="$(dirname "$(command -v qmake6 2>/dev/null || echo /usr/lib/qt6/bin/qmake
 plugins="$(qmake6 -query QT_INSTALL_PLUGINS 2>/dev/null || echo /usr/lib/x86_64-linux-gnu/qt6/plugins)"
 [ -e "$plugins/platforms/libqwayland-generic.so" ] || {
   echo "The Qt Wayland plugin is missing (install qt6-wayland): the AppImage would not run on Wayland." >&2; exit 1; }
+[ -e "$plugins/imageformats/libqwebp.so" ] || {
+  echo "The Qt WebP plugin is missing (install qt6-image-formats-plugins): WebP backgrounds would not load." >&2; exit 1; }
 
 export APPIMAGE_EXTRACT_AND_RUN=1           # no FUSE needed to run the tools
 export QML_SOURCES_PATHS="$root/qml"

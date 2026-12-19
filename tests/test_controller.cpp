@@ -180,9 +180,12 @@ BM_TEST(meter_ticks_stop_when_nothing_changes) {
   // Without audio nothing visible changes: after the settle period the
   // controller stops asking QML to repaint.
   Controller k(true);
-  for (int i = 0; i < 400; ++i) QMetaObject::invokeMethod(&k, "onTick", Qt::DirectConnection);
+  // the settle period is 6 s, whatever the update rate (60 a second by default)
+  BM_CHECK(k.tickHz() == 60, "60 updates a second by default: %d", k.tickHz());
+  const int ticks = 14 * k.tickHz(), settle = 6 * k.tickHz();
+  for (int i = 0; i < ticks; ++i) QMetaObject::invokeMethod(&k, "onTick", Qt::DirectConnection);
   const int quiet = k.emittedTicks();
-  BM_CHECK(quiet > 150 && quiet < 200, "emitted %d of 400 ticks (want ~181)", quiet);
+  BM_CHECK(quiet > settle - 30 && quiet < settle + 20, "emitted %d of %d ticks (want ~%d)", quiet, ticks, settle + 1);
   for (int i = 0; i < 100; ++i) QMetaObject::invokeMethod(&k, "onTick", Qt::DirectConnection);
   BM_CHECK(k.emittedTicks() == quiet, "still quiet: %d", k.emittedTicks());
   k.setSelectedStrip(1);   // a visible change wakes it up
@@ -192,6 +195,32 @@ BM_TEST(meter_ticks_stop_when_nothing_changes) {
   BM_CHECK(!k.uiActive(), "hidden");
   k.setUiActive(true);
   k.setSelectedStrip(0);
+}
+
+BM_TEST(meter_rate_choices) {
+  Controller k(true);
+  BM_CHECK(k.tickHz() == 60, "Smooth: 60 a second");
+  k.setPref("meterRate", "balanced");
+  BM_CHECK(k.tickHz() == 30, "Balanced: 30 a second, got %d", k.tickHz());
+  k.setPref("meterRate", "light");
+  BM_CHECK(k.tickHz() == 30, "Light: analysis 30 a second, got %d", k.tickHz());
+  k.setPref("meterRate", "fluid");
+  BM_CHECK(k.tickHz() == 60, "Fluid: 60 a second, got %d", k.tickHz());
+  k.setPref("meterRate", "smooth");
+  BM_CHECK(k.tickHz() == 60, "back to Smooth");
+}
+
+BM_TEST(meter_points_are_shared_and_checked) {
+  Controller k(true);
+  QObject* a = k.meterPoint(false, 0, 2);
+  BM_CHECK(a && a == k.meterPoint(false, 0, 2), "the same meter comes back each time");
+  BM_CHECK(a != k.meterPoint(false, 0, 1) && a != k.meterPoint(true, 0, 0), "different meters are different objects");
+  BM_CHECK(a->parent() == &k, "owned by the controller, not by QML");
+  BM_CHECK(!k.meterPoint(false, -1, 0) && !k.meterPoint(false, 0, 3) && !k.meterPoint(true, 0, 2) &&
+               !k.meterPoint(true, bm::kMaxBuses, 0) && !k.meterPoint(false, bm::kMaxStrips, 0),
+           "out of range gives nothing");
+  BM_CHECK(a->property("value").toDouble() == 0 && a->property("peak").toDouble() == 0, "silent meter reads 0");
+  BM_CHECK(k.micReadout() == -60, "mic number starts quiet, got %d", k.micReadout());
 }
 
 int main(int argc, char** argv) {

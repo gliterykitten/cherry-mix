@@ -4,7 +4,7 @@
 // The controller owns the authoritative Session (what you see is what is
 // saved). Every UI edit updates the Session, publishes the parameters to the
 // audio thread (lock-free) and schedules an auto-save. Meters are sampled at
-// ~30 Hz with ballistics (fall-off + peak hold) done here, not in QML.
+// 60 (or 30) times a second with ballistics (fall-off + peak hold) done here, not in QML.
 //
 // To keep the UI cheap, ticked() (which makes QML re-read meters and repaint)
 // is only emitted while something visible changes, plus a short settle period
@@ -20,6 +20,7 @@
 #include <QVariantList>
 #include <QVariantMap>
 #include <atomic>
+#include <cmath>
 #include <functional>
 #include <vector>
 #include <memory>
@@ -27,6 +28,30 @@
 #include "core/mic_scope.h"
 #include "core/pw_engine.h"
 #include "core/session.h"
+
+/// One level meter's value and held peak (0..1). Its signal fires only when
+/// the bar would move by a visible amount, so a silent channel costs nothing
+/// per frame and QML runs no script for it.
+class MeterPoint : public QObject {
+  Q_OBJECT
+  Q_PROPERTY(double value READ value NOTIFY changed)
+  Q_PROPERTY(double peak READ peak NOTIFY changed)
+ public:
+  using QObject::QObject;
+  double value() const { return v_; }
+  double peak() const { return p_; }
+  void set(double v, double p) {
+    constexpr double kStep = 0.002;   // about a tenth of a dB: less than a pixel on any meter
+    if (std::abs(v - v_) < kStep && std::abs(p - p_) < kStep && (v > 0 || v_ == 0) && (p > 0 || p_ == 0)) return;
+    v_ = v;
+    p_ = p;
+    emit changed();
+  }
+ signals:
+  void changed();
+ private:
+  double v_ = 0, p_ = 0;
+};
 
 class Controller : public QObject {
   Q_OBJECT
@@ -49,6 +74,7 @@ class Controller : public QObject {
   Q_PROPERTY(int selectedStrip READ selectedStrip WRITE setSelectedStrip NOTIFY selectedStripChanged)
   Q_PROPERTY(int revision READ revision NOTIFY paramsChanged)
   Q_PROPERTY(int tick READ tick NOTIFY ticked)
+  Q_PROPERTY(int tickHz READ tickHz NOTIFY tickHzChanged)
   Q_PROPERTY(bool needsRestart READ needsRestart NOTIFY paramsChanged)
 
   Q_PROPERTY(QStringList profiles READ profiles NOTIFY profilesChanged)
@@ -110,6 +136,7 @@ class Controller : public QObject {
   Q_PROPERTY(double micLevel READ micLevel NOTIFY scopeChanged)   // 0..1, -60..0 dBFS RMS
   Q_PROPERTY(double micPeak READ micPeak NOTIFY scopeChanged)     // 0..1, held peak
   Q_PROPERTY(double micDb READ micDb NOTIFY scopeChanged)         // RMS dBFS (-60 = quiet)
+  Q_PROPERTY(int micReadout READ micReadout NOTIFY micReadoutChanged)   // whole dB for the number, 8 times a second
   Q_PROPERTY(bool micActive READ micActive NOTIFY scopeChanged)   // sound above -48 dBFS
 
  public:
@@ -138,6 +165,7 @@ class Controller : public QObject {
   void setSelectedStrip(int i);
   int revision() const { return revision_; }
   int tick() const { return tick_; }
+  int tickHz() const { return tickHz_; }   // meter and mic bar updates a second
   bool needsRestart() const { return needsRestart_; }
 
   QStringList profiles() const { return profiles_; }
@@ -215,6 +243,7 @@ class Controller : public QObject {
   double micLevel() const { return scope_.level(); }
   double micPeak() const { return scope_.peak(); }
   double micDb() const { return scope_.levelDb(); }
+  int micReadout() const { return micReadout_; }
   bool micActive() const { return scope_.active(); }
   const bm::MicScope& scope() const { return scope_; }
   /// Frames that emitted scopeChanged (bar repaints), for tests.
@@ -249,6 +278,8 @@ class Controller : public QObject {
   Q_INVOKABLE double busMeter(int b, int ch) const;
   Q_INVOKABLE double busPeak(int b, int ch) const;
   Q_INVOKABLE double busLimiterGr(int b) const;
+  /// A meter QML binds to (value, peak): `bus` false = strip (ch 0/1 out, 2 in), true = bus (ch 0/1).
+  Q_INVOKABLE QObject* meterPoint(bool bus, int index, int ch);
   Q_INVOKABLE double faderToDb(double pos) const;       // fader taper helpers
   Q_INVOKABLE double dbToFader(double db) const;
 
@@ -269,6 +300,8 @@ class Controller : public QObject {
   void selectedStripChanged();
   void paramsChanged();
   void ticked();
+  void micReadoutChanged();
+  void tickHzChanged();
   void profilesChanged();
   void devicesChanged();
   void uiChanged();
@@ -325,7 +358,11 @@ class Controller : public QObject {
   QString rendererChoice_ = QStringLiteral("auto");
   QString uiSizeAtStart_ = QStringLiteral("large");
   double lastCpuS_ = -1, lastWallS_ = 0;
-  bool lightMeters_ = false;   // pref meterRate == "light": redraw at 15 Hz
+  bool lightMeters_ = false;   // pref meterRate == "light": redraw 15 times a second
+  int tickHz_ = 60;
+  int micReadout_ = -60;
+  std::map<int, MeterPoint*> meterPoints_;   // children of this controller
+  void updateMeterPoints();            // 60 (Smooth, Fluid) or 30 (Balanced, Light)
   bool micBarOn_ = true;       // pref micBar
   std::map<std::string, std::string> knownDevices_;   // hardware name -> description
   qint64 engineStartedMs_ = 0;

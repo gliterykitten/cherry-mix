@@ -100,7 +100,7 @@ Peak envelope follower → static gain curve → attack/release smoothing of the
 
 ## UI
 
-Qt Quick with fully custom controls (knob, fader, meter, pill, select…), no Qt Quick Controls style: the look is entirely ours and nothing defaults to a blue platform accent. The Controller owns the authoritative `Session`; every edit updates it, publishes parameters, and schedules an auto-save. Module parameters are edited through the same JSON (de)serializer used for profiles, so UI and files cannot drift apart. Meter ballistics (fall-off, peak hold) are computed in C++ at 30 Hz.
+Qt Quick with fully custom controls (knob, fader, meter, pill, select…), no Qt Quick Controls style: the look is entirely ours and nothing defaults to a blue platform accent. The Controller owns the authoritative `Session`; every edit updates it, publishes parameters, and schedules an auto-save. Module parameters are edited through the same JSON (de)serializer used for profiles, so UI and files cannot drift apart. Meter ballistics (fall-off, peak hold) are computed in C++ 60 times a second (30 with Balanced or Light), with every rate given per second so meters look the same at either speed. Each meter is a `MeterPoint` object (`bm.meterPoint(bus, index, channel)`) whose `changed` signal fires only when that bar would move, so QML runs nothing for a quiet channel.
 
 The EQ curve and the voice-chain graphs come from the engine: the curve is computed by the exact biquad code the audio thread runs; history graphs plot live telemetry (gain reduction, voice probability, AGC gain).
 
@@ -178,7 +178,7 @@ A profile is a mixer setup that can move between computers, but theme, slider fe
 | `uiSize` | the interface scale, applied at the next start |
 | `startPage`, `settingsPage` | the page Cherry opens on (`welcome` by default, any page, or `last`); the page used last |
 | `window` | the window's size, place and maximised state (see above) |
-| `meterRate` smooth · light | light skips every other repaint (15 Hz); the meter ballistics still run at 30 Hz, so peaks are not missed |
+| `meterRate` fluid · smooth · balanced · light | smooth updates 60 times a second, balanced 30; fluid is 60 plus a glide between updates for faster screens; light analyses at 30 and repaints at 15, so peaks are not missed |
 | `micBar` | hides the live bar and stops its analysis (`updateScope` returns at once) |
 | `renderer` auto · gpu · software | read by `main.cpp` before the first window; "Restart Cherry" starts a new process (the AppImage file itself when run from one, `$APPIMAGE`) that waits for the old one's instance lock (`BM_WAIT_FOR_LOCK`) and quits the old one |
 | `notify*`, `toastDuration` | `showToast(text, kind)` drops a message whose kind is switched off. Errors have no kind and always show. Duration 1.6 / 2.6 / 5 s |
@@ -195,7 +195,7 @@ There are three copies of the look: the **draft** on screen, the **applied** loo
 
 Themes are files in `~/.config/bunnymix/themes/<id>.json` (format `cherry-theme`, version 1, grouped as colors, type, ui, layout, effects and background); Cherry's four are built in and cannot be overwritten. Exporting embeds the background picture as base64 when it is under 8 MB, and importing validates every value and stores the picture under its SHA-1 name. Added fonts are copied to `~/.local/share/bunnymix/fonts` and loaded with `QFontDatabase`.
 
-A background picture is decoded once at screen size. A blurred one is made off the UI thread (a three-pass box blur on a copy at most 1280 px wide), 120 ms after the blur slider stops, and cached as a JPEG in `~/.cache/bunnymix/backgrounds`, so the window only ever draws a plain image. The readability check measures WCAG contrast between text and cards over the background, using the picture's average colour, and warns below 4.5:1.
+A background picture is decoded once at screen size. A blurred one is made off the UI thread (a three-pass box blur on a copy at most 1280 px wide), 120 ms after the blur slider stops, and cached as a JPEG in `~/.cache/bunnymix/backgrounds`, so the window only ever draws a plain image. Cherry copies each chosen picture to `~/.local/share/bunnymix/backgrounds/<sha1>.<ext>`; at start-up it removes copies and cached blurs that neither the applied look, the draft nor a saved theme uses. **Your pictures** (`findPictures`) lists the newest pictures in the Pictures, Downloads and Desktop folders and one folder below them, only in formats this Qt can read (WebP needs the Qt image-formats plugin, which the AppImage carries). Choose picture… uses the desktop portal's file window when `org.freedesktop.portal.FileChooser` answers on the session bus, and a path box otherwise. The readability check measures WCAG contrast between text and cards over the background, using the picture's average colour, and warns below 4.5:1.
 
 Line icons are recoloured by an image provider (`image://icon/<name>/<colour>`), so dark themes get light icons without a second set of files. Without `look.json`, the first start builds the look from the older app settings, so nothing changes for someone updating.
 
@@ -203,10 +203,10 @@ Line icons are recoloured by an image provider (`image://icon/<name>/<colour>`),
 
 The bar must show the microphone's actual audio, with no effect on the audio path. The engine's mixer (`processChunk`) copies one strip's samples, either as they arrive or after the voice chain ("Clean"), into a ring of 8192 atomic floats (`ScopeTap` in `meters.h`): relaxed stores plus one release store of the write position per block. That is about 256 stores per quantum, with no locks, allocation or system calls, and nothing for the audio thread to wait on. Nothing in the audio path is buffered or delayed for it.
 
-The GUI reads the newest 4096 samples on its 30 Hz tick, and `MicScope` (`src/core/mic_scope.*`, plain C++ with unit tests) turns them into:
+The GUI reads the newest 4096 samples on each tick (60 a second by default), and `MicScope` (`src/core/mic_scope.*`, plain C++ with unit tests) turns them into:
 
 * the level (RMS) and peak in dBFS, with meter ballistics;
-* a 256-frame envelope history (the waveform view);
+* an envelope history of about 8.5 s (256 frames at 30 a second, 512 at 60), which scrolls at the same speed at either rate (the waveform view);
 * 48 log-spaced bands from a Hann-windowed 1024-point FFT (the spectrum view).
 
 `MicVisualizer` (a `QQuickPaintedItem`, so it works the same with the software renderer) repaints only when a new frame arrives. Below −56 dBFS RMS the display rests. Once the history has scrolled empty, `scopeChanged` is no longer emitted, so a silent mic costs no repaints. The tap follows the selected hardware channel, the microphone by default.
@@ -247,7 +247,7 @@ The live mic bar follows the same look: a smooth mirrored waveform ribbon or wid
 A mixer window is often left open all day, so an idle Cherry must not keep drawing frames. The rules:
 
 * **No animation loops forever.** Transitions are one-shot. A single endless animation anywhere would keep the renderer at 60 frames per second.
-* **Meters update only while they change.** The controller samples meters at 30 Hz but emits `ticked()` (which makes QML re-read meters and repaint) only while the quantised picture (0.25 dB steps, a pixel or less) changes, plus 6 s so history graphs scroll to rest. A silent mixer stops repainting. A history graph that is one flat line stops repainting too.
+* **Meters update only while they change.** The controller samples meters on each tick but emits `ticked()` (which makes QML re-read meters and repaint) only while the quantised picture (0.25 dB steps, a pixel or less) changes, plus 6 s so history graphs scroll to rest. A silent mixer stops repainting. A history graph that is one flat line stops repainting too.
 * **Hidden windows ⇒ no UI work.** `main.cpp` watches the main window's exposure (hidden, minimised, or on Wayland no longer receiving frame callbacks), When it cannot be seen, the controller stops the meter timer altogether. Audio is unaffected: the engine runs on its own thread.
 * **One telemetry snapshot per tick** (`selectedTelemetry`), shared by every voice-chain card, instead of each card building its own map every frame. The status chip is sampled once a second and only re-rendered if its text changes.
 * **Knobs draw their arc with a small `Canvas`** that repaints when the value changes, instead of a `Shape` with an 8× multisampled offscreen layer per knob. Tooltips are created on hover, not kept alive per button.

@@ -449,6 +449,7 @@ void ThemeStore::init(const QVariantMap& prefs) {
   base_ = committedBase_ = appliedBase_;
   undo_.clear();
   redo_.clear();
+  prunePictures();   // pictures tried once and never kept
   changed();
 }
 
@@ -698,6 +699,21 @@ QVariantMap ThemeStore::themeColors(const QString& id) const {
   QVariantMap m;
   for (const char* k : {"bgTop", "bg", "panel", "line", "lineSoft", "pink", "hot", "lavender", "trackBg", "text", "textDim", "baby"})
     m.insert(QLatin1String(k), QColor::fromString(resolve(QLatin1String(k), t->look).toString()));
+  // the theme's background for the preview: two colours (top/start, bottom/end) or a picture
+  const QString mode = t->look.value(QStringLiteral("bgMode")).toString();
+  QColor a = m.value(QStringLiteral("bgTop")).value<QColor>(), b = m.value(QStringLiteral("bg")).value<QColor>();
+  if (mode == QLatin1String("solid")) {
+    a = b = QColor::fromString(resolve(QStringLiteral("bgColor"), t->look).toString());
+  } else if (mode == QLatin1String("gradient")) {
+    a = QColor::fromString(resolve(QStringLiteral("bgColor2"), t->look).toString());
+    b = QColor::fromString(resolve(QStringLiteral("bgColor"), t->look).toString());
+  }
+  m.insert(QStringLiteral("bgA"), a);
+  m.insert(QStringLiteral("bgB"), b);
+  m.insert(QStringLiteral("bgAcross"), mode == QLatin1String("gradient") && t->look.value(QStringLiteral("bgDirection")).toString() != QLatin1String("vertical"));
+  const QString pic = dataDir() + QStringLiteral("/backgrounds/") + t->look.value(QStringLiteral("bgImage")).toString();
+  m.insert(QStringLiteral("picture"), mode == QLatin1String("image") && !t->look.value(QStringLiteral("bgImage")).toString().isEmpty() && QFile::exists(pic)
+                                          ? QUrl::fromLocalFile(pic) : QUrl());
   return m;
 }
 
@@ -1067,7 +1083,7 @@ void ThemeStore::updateIssues() {
   const QColor card = mix(back, col("panel"), draft_.value(QStringLiteral("panelOpacity")).toInt() / 100.0);
   auto check = [&](const QColor& fg, const QColor& bg, double need, const QString& what) {
     const double c = contrast(fg.name(), bg.name());
-    if (c < need) out << QStringLiteral("%1 is hard to read (contrast %2:1, aim for %3:1).").arg(what).arg(c, 0, 'f', 1).arg(need, 0, 'f', 1);
+    if (c < need) out << QStringLiteral("Hard to read: %1 (contrast %2:1, aim for %3:1).").arg(what).arg(c, 0, 'f', 1).arg(need, 0, 'f', 1);
   };
   check(col("text"), card, 4.5, QStringLiteral("Text on cards"));
   check(col("textDim"), card, 3.0, QStringLiteral("Descriptions on cards"));
@@ -1084,14 +1100,69 @@ void ThemeStore::updateIssues() {
 // ---- the desktop's file window -----------------------------------------------------------
 
 bool ThemeStore::portalAvailable() const {
-  auto* bus = QDBusConnection::sessionBus().interface();
-  if (!bus) return false;
-  const QString svc = QStringLiteral("org.freedesktop.portal.Desktop");
-  if (bus->isServiceRegistered(svc)) return true;
-  const QDBusMessage m = QDBusMessage::createMethodCall(QStringLiteral("org.freedesktop.DBus"), QStringLiteral("/org/freedesktop/DBus"),
-                                                        QStringLiteral("org.freedesktop.DBus"), QStringLiteral("ListActivatableNames"));
-  const QDBusMessage reply = QDBusConnection::sessionBus().call(m, QDBus::Block, 1000);
-  return reply.type() == QDBusMessage::ReplyMessage && reply.arguments().value(0).toStringList().contains(svc);
+  // The portal service alone is not enough: on Hyprland or wlroots desktops it
+  // often runs without a file-chooser backend (xdg-desktop-portal-gtk or -kde).
+  // Asking for the FileChooser interface's version tells for sure, and starts
+  // the portal if it is only activatable. Checked once.
+  if (portal_ >= 0) return portal_ == 1;
+  portal_ = 0;
+  if (!QDBusConnection::sessionBus().isConnected()) return false;
+  QDBusMessage m = QDBusMessage::createMethodCall(QStringLiteral("org.freedesktop.portal.Desktop"), QStringLiteral("/org/freedesktop/portal/desktop"),
+                                                  QStringLiteral("org.freedesktop.DBus.Properties"), QStringLiteral("Get"));
+  m << QStringLiteral("org.freedesktop.portal.FileChooser") << QStringLiteral("version");
+  const QDBusMessage reply = QDBusConnection::sessionBus().call(m, QDBus::Block, 2000);
+  portal_ = reply.type() == QDBusMessage::ReplyMessage ? 1 : 0;
+  return portal_ == 1;
+}
+
+QStringList ThemeStore::findPictures(int limit) const {
+  QStringList roots;
+  for (auto loc : {QStandardPaths::PicturesLocation, QStandardPaths::DownloadLocation, QStandardPaths::DesktopLocation}) {
+    const QString d = QStandardPaths::writableLocation(loc);
+    if (!d.isEmpty() && d != QDir::homePath() && !roots.contains(d)) roots << d;
+  }
+  QStringList filters;   // only kinds this Qt can open (WebP needs its image plugin)
+  const QList<QByteArray> readable = QImageReader::supportedImageFormats();
+  for (const QString& e : kPictureTypes)
+    if (readable.contains(e.toLatin1())) filters << QStringLiteral("*.") + e;
+  QFileInfoList found;
+  int looked = 0;   // a folder with thousands of files is not read to the end
+  auto scan = [&](const QString& dir) {
+    for (const QFileInfo& fi : QDir(dir).entryInfoList(filters, QDir::Files | QDir::Readable)) {
+      if (++looked > 4000) return;
+      if (fi.size() > 0 && fi.size() <= kMaxPicture) found << fi;
+    }
+  };
+  for (const QString& r : roots) {
+    scan(r);
+    for (const QFileInfo& sub : QDir(r).entryInfoList(QDir::Dirs | QDir::NoDotAndDotDot | QDir::Readable)) scan(sub.absoluteFilePath());
+  }
+  std::sort(found.begin(), found.end(), [](const QFileInfo& a, const QFileInfo& b) { return a.lastModified() > b.lastModified(); });
+  QStringList out;
+  for (const QFileInfo& fi : found) {
+    if (out.size() >= limit) break;
+    if (!out.contains(fi.absoluteFilePath())) out << fi.absoluteFilePath();
+  }
+  return out;
+}
+
+int ThemeStore::prunePictures() {
+  QSet<QString> used{applied_.value(QStringLiteral("bgImage")).toString(), draft_.value(QStringLiteral("bgImage")).toString()};
+  for (const Theme& t : themes_) used.insert(t.look.value(QStringLiteral("bgImage")).toString());
+  int removed = 0;
+  const QString dir = dataDir() + QStringLiteral("/backgrounds");
+  const QString cache = QStandardPaths::writableLocation(QStandardPaths::GenericCacheLocation) + QStringLiteral("/bunnymix/backgrounds");
+  for (const QFileInfo& fi : QDir(dir).entryInfoList(QDir::Files)) {
+    if (used.contains(fi.fileName()) || !pictureName().match(fi.fileName()).hasMatch()) continue;
+    if (QFile::remove(fi.absoluteFilePath())) ++removed;
+  }
+  for (const QFileInfo& fi : QDir(cache).entryInfoList({QStringLiteral("*.jpg")}, QDir::Files)) {
+    const QString base = fi.completeBaseName().section('-', 0, 0);
+    bool keep = false;
+    for (const QString& u : used) keep = keep || (!u.isEmpty() && QFileInfo(u).completeBaseName() == base);
+    if (!keep) QFile::remove(fi.absoluteFilePath());
+  }
+  return removed;
 }
 
 void ThemeStore::pickFile(const QString& purpose, bool save, const QString& suggestedName) {

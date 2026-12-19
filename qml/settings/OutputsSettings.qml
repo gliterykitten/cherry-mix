@@ -7,7 +7,6 @@ import ".."
 
 Page {
     id: page
-    property int tickRef: bm.tick
 
     Rectangle {
         visible: bm.needsRestart
@@ -55,7 +54,7 @@ Page {
             title: "Safety limiter"; description: "Never lets this output go above " + (orow.b.ceilingDb || 0).toFixed(1) + " dB, so nobody gets blasted."
             Switch { checked: orow.b.limiterOn === true; onToggled: (v) => bm.setBus(orow.ix, "limiterOn", v) }
         }
-        HMeter { width: parent.width; height: 5; value: { page.tickRef; return bm.busMeter(orow.ix, 0) } }
+        HMeter { width: parent.width; height: 5; readonly property QtObject mp: bm.meterPoint(true, orow.ix, 0); value: mp ? mp.value : 0 }
         Rectangle { width: parent.width; height: 1; color: Theme.lineSoft }
     }
 

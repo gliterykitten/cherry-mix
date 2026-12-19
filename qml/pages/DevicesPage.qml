@@ -6,7 +6,6 @@ import ".."
 
 Page {
     id: page
-    property int tickRef: bm.tick
     readonly property int n: Math.min(2, columns(460))
 
     component KV: Item {
@@ -34,7 +33,7 @@ Page {
                     Select { width: parent.width; height: 32; model: bm.inputDevices; value: s.target
                              placeholder: "Pick a microphone…"; emptyText: "No microphones found"
                              onPicked: (name) => bm.setStripTarget(index, name) }
-                    HMeter { width: parent.width; height: 5; value: { page.tickRef; return bm.stripMeter(index, 2) } }
+                    HMeter { width: parent.width; height: 5; readonly property QtObject mp: bm.meterPoint(false, index, 2); value: mp ? mp.value : 0 }
                 }
             }
         }
@@ -52,7 +51,7 @@ Page {
                     Select { width: parent.width; height: 32; model: bm.outputDevices; value: b.target
                              placeholder: "Pick an output…"; emptyText: "No outputs found"
                              onPicked: (name) => bm.setBusTarget(index, name) }
-                    HMeter { width: parent.width; height: 5; value: { page.tickRef; return bm.busMeter(index, 0) } }
+                    HMeter { width: parent.width; height: 5; readonly property QtObject mp: bm.meterPoint(true, index, 0); value: mp ? mp.value : 0 }
                 }
             }
         }

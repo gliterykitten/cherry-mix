@@ -79,7 +79,10 @@ void MicVisualizer::paint(QPainter* p) {
   // edges, then blitted once. The same smooth outline as filling one-pixel
   // rectangles through QPainter, without its path rasteriser: measured about
   // 0.1 ms against 0.9 ms a frame for a 760 x 56 bar in software.
-  const int n = std::min<int>(bm::MicScope::kHistory, std::max(8, int(w / 3.0)));
+  // One history point per frame, spaced so the ribbon scrolls 90 px a second
+  // at any frame rate (3 px apart at 30 frames a second, 1.5 px at 60).
+  const int hz = sc ? sc->frameRate() : 30;
+  const int n = std::min<int>(sc ? sc->historyFrames() : bm::MicScope::kHistory, std::max(8, int(w * hz / 90.0)));
   const qreal step = (w - 2) / (n - 1);
   std::vector<float> v(n);
   bool any = false;

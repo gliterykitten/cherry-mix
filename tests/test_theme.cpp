@@ -223,7 +223,7 @@ BM_TEST(pictures_and_fonts) {
   // a dark picture under dark text: the readability check notices
   s.setNow("bgScrim", 0);
   s.setNow("panelOpacity", 60);
-  BM_CHECK(s.issues().join(' ').contains("hard to read"), "readability: %s", qPrintable(s.issues().join(" | ")));
+  BM_CHECK(s.issues().join(' ').contains("hard to read", Qt::CaseInsensitive), "readability: %s", qPrintable(s.issues().join(" | ")));
   QFile txt(tmp + "/fake.png");
   txt.open(QIODevice::WriteOnly);
   txt.write("not a picture");
@@ -245,6 +245,47 @@ BM_TEST(pictures_and_fonts) {
   BM_CHECK(!s.importFont(tmp + "/MyFont.ttf")["ok"].toBool(), "added twice");
   BM_CHECK(s.removeFont("MyFont.ttf") && s.importedFonts().isEmpty(), "removed");
   s.restoreDefaults();
+}
+
+BM_TEST(your_pictures_and_cleanup) {
+  // a Pictures folder with pictures, a sub-folder, a text file and an empty file
+  const QString pics = tmp + "/Pictures";
+  QDir().mkpath(pics + "/Wallpapers");
+  QFile ud(tmp + "/config/user-dirs.dirs");
+  ud.open(QIODevice::WriteOnly);
+  ud.write(QStringLiteral("XDG_PICTURES_DIR=\"%1\"\nXDG_DOWNLOAD_DIR=\"%2/none\"\nXDG_DESKTOP_DIR=\"%2/none\"\n").arg(pics, tmp).toUtf8());
+  ud.close();
+  QImage img(32, 20, QImage::Format_RGB32);
+  img.fill(QColor("#c04070"));
+  img.save(pics + "/a b.png");
+  img.save(pics + "/Wallpapers/c#1.jpg");
+  img.save(pics + "/UPPER.PNG");
+  QFile(pics + "/notes.txt").open(QIODevice::WriteOnly);
+  QFile(pics + "/empty.png").open(QIODevice::WriteOnly);
+  ThemeStore s;
+  s.init();
+  const QStringList found = s.findPictures(10);
+  BM_CHECK(found.size() == 3 && found.contains(pics + "/a b.png") && found.contains(pics + "/Wallpapers/c#1.jpg") &&
+               found.contains(pics + "/UPPER.PNG"),
+           "found: %s", qPrintable(found.join(" | ")));
+  BM_CHECK(s.findPictures(1).size() == 1, "limit");
+  // a picture that nothing uses any more is removed on the next start; the one in use stays
+  BM_CHECK(s.setBackgroundImage(pics + "/a b.png")["ok"].toBool(), "first picture");
+  const QString first = s.look()["bgImage"].toString();
+  img.fill(QColor("#40c070"));
+  img.save(pics + "/second.png");
+  BM_CHECK(s.setBackgroundImage(pics + "/second.png")["ok"].toBool(), "second picture");
+  s.apply();
+  const QString second = s.look()["bgImage"].toString();
+  const QString dir = ThemeStore::dataDir() + "/backgrounds/";
+  BM_CHECK(first != second && QFile::exists(dir + first) && QFile::exists(dir + second), "both copied");
+  ThemeStore again;
+  again.init();
+  BM_CHECK(!QFile::exists(dir + first) && QFile::exists(dir + second), "unused copy cleaned up, used one kept");
+  BM_CHECK(again.look()["bgImage"] == second, "the applied picture comes back");
+  again.restoreDefaults();
+  again.apply();
+  QFile::remove(tmp + "/config/user-dirs.dirs");
 }
 
 BM_TEST(contrast_math) {

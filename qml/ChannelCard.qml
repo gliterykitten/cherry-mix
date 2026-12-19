@@ -11,7 +11,8 @@ Rectangle {
     readonly property bool hw: s.kind === "hardware"
     readonly property bool selected: bm.selectedStrip === si
     readonly property color accent: hw ? Theme.pink : Theme.lavender
-    property int tickRef: bm.tick
+    readonly property QtObject m0: bm.meterPoint(false, card.si, 0)
+    readonly property QtObject m1: bm.meterPoint(false, card.si, 1)
 
     implicitHeight: col.implicitHeight + 24
     radius: Theme.radius
@@ -79,9 +80,9 @@ Rectangle {
         Column {
             width: parent.width; spacing: 4
             HMeter { width: parent.width; height: 6
-                     value: { card.tickRef; return bm.stripMeter(card.si, 0) } peak: { card.tickRef; return bm.stripPeak(card.si, 0) } }
+                     value: card.m0 ? card.m0.value : 0; peak: card.m0 ? card.m0.peak : 0 }
             HMeter { width: parent.width; height: 6
-                     value: { card.tickRef; return bm.stripMeter(card.si, 1) } peak: { card.tickRef; return bm.stripPeak(card.si, 1) } }
+                     value: card.m1 ? card.m1.value : 0; peak: card.m1 ? card.m1.peak : 0 }
         }
         Item {
             width: parent.width; height: 28

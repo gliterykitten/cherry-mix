@@ -137,4 +137,37 @@ BM_TEST(silence_and_room_noise_come_to_rest) {
   BM_CHECK(talk.scope.active() && talk.scope.history(0) > 0.4f, "-30 dBFS is clearly visible: %f", talk.scope.history(0));
 }
 
+BM_TEST(same_speed_at_30_and_60_frames_a_second) {
+  // The bar updates 60 times a second by default. Fall-off, peak hold, band
+  // smoothing and the time to come to rest are set per second, so a tone
+  // that stops looks the same at 30 and at 60 frames a second.
+  const auto tone = sine(500.0f, 0.3f, 48000);
+  const std::vector<float> silence(48000, 0.0f);
+  auto run = [&](int hz, float toneSec, float silenceSec, Feeder& f) {
+    f.scope.setFrameRate(hz);
+    const int n = int(kFs) / hz;
+    const int a = int(toneSec * hz), b = int(silenceSec * hz);
+    for (int i = 0; i < a; ++i) f.frame(tone.data() + (i * n) % (int(tone.size()) - n), n);
+    for (int i = 0; i < b; ++i) f.frame(silence.data(), n);
+  };
+  Feeder f30, f60;
+  run(30, 0.5f, 0.4f, f30);
+  run(60, 0.5f, 0.4f, f60);
+  BM_CHECK(f60.scope.historyFrames() == 2 * f30.scope.historyFrames(), "history covers the same time: %d vs %d",
+           f60.scope.historyFrames(), f30.scope.historyFrames());
+  BM_CHECK(std::fabs(f30.scope.peakDb() - f60.scope.peakDb()) < 1.5f, "peak held the same: %.1f vs %.1f dB",
+           f30.scope.peakDb(), f60.scope.peakDb());
+  float diff = 0.0f;
+  for (int b = 0; b < MicScope::kBands; ++b) diff = std::max(diff, std::fabs(f30.scope.bands()[b] - f60.scope.bands()[b]));
+  BM_CHECK(diff < 0.06f, "spectrum falls at the same speed (largest band difference %.3f)", diff);
+  Feeder g30, g60;
+  run(30, 0.5f, 9.5f, g30);
+  run(60, 0.5f, 9.5f, g60);
+  BM_CHECK(g30.scope.calm() && g60.scope.calm(), "both at rest 9.5 s after the tone");
+  Feeder h30, h60;
+  run(30, 0.5f, 7.0f, h30);
+  run(60, 0.5f, 7.0f, h60);
+  BM_CHECK(!h30.scope.calm() && !h60.scope.calm(), "and both still scrolling 7 s after it");
+}
+
 int main() { return bmtest::runAll(); }

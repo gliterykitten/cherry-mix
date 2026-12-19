@@ -2,6 +2,15 @@
 
 New versions of Cherry are listed here. Versions follow [Semantic Versioning](https://semver.org/).
 
+## [1.2.1] - 2026-12-19
+
+- **60 frames a second.** Meters, the mic bar and its wave now move at 60 frames a second. Each meter redraws only when its own level changes, so a quiet channel costs nothing. Performance still offers 30 and 15 a second for slower computers.
+- **Your pictures.** Backgrounds shows the pictures in your Pictures, Downloads and Desktop folders as thumbnails: one click and it's your background. You can also drop a picture from your file manager onto the page.
+- WebP pictures work in the AppImage.
+- The file window opens when your desktop has one, and the path box shows when it doesn't.
+- Saved themes show their gradient or picture in their preview.
+- Pictures you stopped using are cleaned up.
+
 ## [1.2.0] - 2026-12-19
 
 - **Customize.** A new group in the sidebar for everything about how Cherry looks. Changes show up live, the bar at the bottom has Undo, Redo, Reset and Restore defaults, and nothing is kept until you click Apply.

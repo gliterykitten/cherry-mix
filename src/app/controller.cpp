@@ -28,9 +28,10 @@ using bm::dsp::Module;
 namespace {
 constexpr float kFloorDb = -60.0f;
 constexpr float kTopDb = 6.0f;
-constexpr float kFallDbPerTick = 0.9f;  // ~27 dB/s at 30 Hz
-constexpr int kHoldTicks = 45;          // 1.5 s
-constexpr int kSettleTicks = 180;       // 6 s
+// Meter ballistics are set per second, so they look the same at 30 or 60 updates a second.
+constexpr float kFallDbPerSec = 27.0f;
+constexpr float kHoldSec = 1.5f;
+constexpr float kSettleSec = 6.0f;
 
 QVariant jsonToVariant(const nlohmann::json& j) {
   return QJsonDocument::fromJson(QByteArray::fromStdString("[" + j.dump() + "]")).array().at(0).toVariant();
@@ -70,7 +71,9 @@ Controller::Controller(bool anotherInstance, QObject* parent)
 
   rebuildPrefs();
   connect(&tickTimer_, &QTimer::timeout, this, &Controller::onTick);
-  tickTimer_.start(33);
+  scope_.setFrameRate(tickHz_);
+  tickTimer_.setTimerType(Qt::PreciseTimer);   // even frame pacing at 60 a second
+  tickTimer_.start(1000 / tickHz_);
   saveTimer_.setSingleShot(true);
   saveTimer_.setInterval(800);
   connect(&saveTimer_, &QTimer::timeout, this, &Controller::autosave);
@@ -256,7 +259,7 @@ void Controller::updateScope() {
   // No new samples (graph idle): analyse nothing, let the view fall to rest.
   scope_.update(scopeBuf_.data(), fresh > 0 ? n : 0, int(fresh));
   const bool calm = scope_.calm();
-  if (scopeTrace_ && tick_ % 30 == 0) {
+  if (scopeTrace_ && tick_ % tickHz_ == 0) {
     float band = 0.0f;
     for (float b : scope_.bands()) band = std::max(band, b);
     qInfo("scope strip=%d point=%d level=%.1f peak=%.1f active=%d calm=%d env=%.2f band=%.2f repaints=%d",
@@ -264,25 +267,35 @@ void Controller::updateScope() {
           calm ? 1 : 0, scope_.history(0), band, scopeFrames_);
   }
   if (calm && scopeCalmSent_) return;  // at rest and already drawn at rest
-  // "Light" meters: redraw the bar at 15 Hz (the analysis still runs at 30 Hz).
+  // "Light" meters: redraw the bar 15 times a second (the analysis still runs at 30).
   if (lightMeters_ && (tick_ & 1) && !calm) return;
   scopeCalmSent_ = calm;
   ++scopeFrames_;
   emit scopeChanged();
+  // the number beside the level: a whole dB, 8 times a second (a figure changing 60 times a second can't be read)
+  if (tick_ % std::max(1, tickHz_ / 8) == 0 || calm) {
+    const int r = int(std::lround(scope_.levelDb()));
+    if (r != micReadout_) {
+      micReadout_ = r;
+      emit micReadoutChanged();
+    }
+  }
 }
 
 void Controller::onTick() {
   ++tick_;
   if (engine_) {
     auto& m = engine_->meters();
-    auto ballistics = [](float lin, float& disp, float& hold, int& age) {
+    const float fall = kFallDbPerSec / float(tickHz_);
+    const int holdTicks = int(std::lround(kHoldSec * tickHz_));
+    auto ballistics = [fall, holdTicks](float lin, float& disp, float& hold, int& age) {
       const float db = bm::dsp::linToDb(lin);
-      disp = std::max(db, disp - kFallDbPerTick);
+      disp = std::max(db, disp - fall);
       if (db >= hold) {
         hold = db;
         age = 0;
-      } else if (++age > kHoldTicks) {
-        hold = std::max(disp, hold - 2 * kFallDbPerTick);
+      } else if (++age > holdTicks) {
+        hold = std::max(disp, hold - 2 * fall);
       }
     };
     for (int i = 0; i < s_.layout.strips(); ++i) {
@@ -295,7 +308,7 @@ void Controller::onTick() {
   }
   updateScope();
   // Status chip: sampled once a second, re-rendered only when its text would change.
-  if (tick_ % 30 == 1) {
+  if (tick_ % tickHz_ == 1) {
     if (engine_) {
       dspLoad_ = engine_->meters().dspLoad.load();
       linkCount_ = engine_->managedLinkCount();
@@ -339,10 +352,11 @@ void Controller::onTick() {
   }
   // Keep updating for 6 s after the last change so history graphs (90 points,
   // every 2nd tick) scroll to their resting state, then go quiet.
-  if (idleTicks_ > kSettleTicks) return;
-  if (lightMeters_ && (tick_ & 1)) return;   // "light": 15 Hz redraws; the next tick still shows the last change
+  if (idleTicks_ > int(kSettleSec * tickHz_)) return;
+  if (lightMeters_ && (tick_ & 1)) return;   // "light": 15 redraws a second; the next tick still shows the last change
   selTel_ = std::move(tel);
   ++emittedTicks_;
+  updateMeterPoints();
   emit ticked();
 }
 
@@ -362,6 +376,25 @@ double Controller::busPeak(int b, int ch) const {
   if (b < 0 || b >= bm::kMaxBuses || ch < 0 || ch > 1) return 0;
   return norm(busHold_[b][ch]);
 }
+QObject* Controller::meterPoint(bool bus, int index, int ch) {
+  if (index < 0 || ch < 0 || (bus ? (index >= bm::kMaxBuses || ch > 1) : (index >= bm::kMaxStrips || ch > 2))) return nullptr;
+  const int key = (bus ? 100000 : 0) + index * 4 + ch;
+  auto it = meterPoints_.find(key);
+  if (it != meterPoints_.end()) return it->second;
+  auto* m = new MeterPoint(this);   // parented: QML never takes ownership
+  m->set(bus ? busMeter(index, ch) : stripMeter(index, ch), bus ? busPeak(index, ch) : stripPeak(index, ch));
+  meterPoints_.emplace(key, m);
+  return m;
+}
+
+void Controller::updateMeterPoints() {
+  for (auto& [key, m] : meterPoints_) {
+    const bool bus = key >= 100000;
+    const int k = key % 100000, index = k / 4, ch = k % 4;
+    m->set(bus ? busMeter(index, ch) : stripMeter(index, ch), bus ? busPeak(index, ch) : stripPeak(index, ch));
+  }
+}
+
 double Controller::busLimiterGr(int b) const {
   return (engine_ && b >= 0 && b < bm::kMaxBuses) ? engine_->meters().bus[b].limiterGrDb.load() : 0.0;
 }
@@ -441,7 +474,7 @@ const std::vector<PrefSpec>& prefSpecs() {
       {"fineFactor", 'n', "5", {"5", "10"}},
       {"doubleClickReset", 'b', "true", {}},
       // performance
-      {"meterRate", 'c', "smooth", {"fluid", "smooth", "light"}},
+      {"meterRate", 'c', "smooth", {"fluid", "smooth", "balanced", "light"}},
       {"micBar", 'b', "true", {}},
       {"renderer", 'c', "auto", {"auto", "gpu", "software"}},
       // audio: make Cherry Microphone the system's default input
@@ -495,7 +528,16 @@ void Controller::rebuildPrefs() {
     const bool ok = it != s_.prefs.end() && valid(p, it->second);
     prefsCache_[QLatin1String(p.key)] = typed(p, ok ? it->second : std::string(p.def));
   }
-  lightMeters_ = prefsCache_.value(QStringLiteral("meterRate")).toString() == QLatin1String("light");
+  const QString rate = prefsCache_.value(QStringLiteral("meterRate")).toString();
+  lightMeters_ = rate == QLatin1String("light");
+  // Smooth and Fluid update 60 times a second; Balanced and Light 30 (Light draws every second one).
+  const int hz = (rate == QLatin1String("balanced") || lightMeters_) ? 30 : 60;
+  if (hz != tickHz_) {
+    tickHz_ = hz;
+    scope_.setFrameRate(hz);
+    tickTimer_.setInterval(1000 / hz);
+    emit tickHzChanged();
+  }
   const bool bar = prefsCache_.value(QStringLiteral("micBar")).toBool();
   if (bar != micBarOn_) {
     micBarOn_ = bar;

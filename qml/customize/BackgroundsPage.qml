@@ -11,6 +11,38 @@ import ".."
 Page {
     id: page
     readonly property string mode: Studio.look.bgMode
+    property var pictures: []
+    function findPictures() { pictures = Studio.findPictures(24) }
+    function usePicture(path) {
+        const res = Studio.setBackgroundImage(path)
+        if (!res.ok) bm.say(res.message)
+    }
+    onModeChanged: if (mode === "image" && !pictures.length) findPictures()
+    Component.onCompleted: if (mode === "image") findPictures()
+
+    // drop a picture from the file manager anywhere on this page
+    DropArea {
+        id: drop
+        parent: page
+        anchors.fill: parent
+        keys: ["text/uri-list"]
+        onEntered: (d) => d.accepted = d.hasUrls
+        onDropped: (d) => {
+            for (const u of d.urls) {
+                const s = u.toString()
+                if (s.startsWith("file://")) { page.usePicture(decodeURIComponent(s.substring(7))); return }
+            }
+            bm.say("Drop a picture from this computer.")
+        }
+        Rectangle {
+            anchors.fill: parent; anchors.margins: 4
+            visible: drop.containsDrag
+            radius: Theme.r(16); color: Theme.alpha(Theme.pink, 0.55)
+            border.color: Theme.hot; border.width: 2
+            Text { anchors.centerIn: parent; text: "Drop the picture to use it as your background"
+                   color: Theme.text; font.family: Theme.display; font.pixelSize: Theme.fsTitle; font.weight: Theme.wHeading }
+        }
+    }
 
     Card {
         width: page.innerWidth
@@ -28,9 +60,9 @@ Page {
         Grid {
             visible: page.mode === "solid" || page.mode === "gradient"
             width: parent.width; columns: width > 500 ? 2 : 1; spacing: 8
-            ColorField { key: "bgColor"; label: page.mode === "gradient" ? "To" : "Colour"
-                         width: parent.columns === 2 ? (parent.width - 8) / 2 : parent.width }
             ColorField { visible: page.mode === "gradient"; key: "bgColor2"; label: "From"
+                         width: parent.columns === 2 ? (parent.width - 8) / 2 : parent.width }
+            ColorField { key: "bgColor"; label: page.mode === "gradient" ? "To" : "Colour"
                          width: parent.columns === 2 ? (parent.width - 8) / 2 : parent.width }
         }
         TokenChoice {
@@ -41,14 +73,79 @@ Page {
         SettingRow {
             visible: page.mode === "image"
             title: "Picture"
-            description: Studio.look.bgImage.length === 0 ? "No picture chosen yet. PNG, JPEG, WebP, BMP or GIF."
+            description: Studio.look.bgImage.length === 0 ? "Pick one below, drop one here, or choose a file. PNG, JPEG, WebP, BMP or GIF."
                        : Studio.backgroundBusy ? "Preparing the picture…"
                        : Studio.backgroundSource.toString().length ? "Cherry keeps its own copy, so the file can move afterwards."
                        : "The picture can't be read. Choose another one."
-            FilePick {
-                purpose: "background"; testId: "bg-choose"
-                text: Studio.look.bgImage.length ? "Choose another…" : "Choose picture…"; icon: Theme.icon("image")
-                onPicked: (path) => { const r = Studio.setBackgroundImage(path); if (!r.ok) bm.say(r.message) }
+            Row {
+                spacing: 10
+                Rectangle {   // the picture in use
+                    visible: current.status === Image.Ready
+                    width: 72; height: 44; radius: Theme.r(8); clip: true
+                    color: Theme.well; border.color: Theme.line
+                    anchors.verticalCenter: parent.verticalCenter
+                    Image { id: current; anchors.fill: parent; anchors.margins: 1
+                            source: page.mode === "image" ? Studio.backgroundSource : ""
+                            sourceSize: Qt.size(144, 88); fillMode: Image.PreserveAspectCrop
+                            asynchronous: true; cache: false }
+                }
+                FilePick {
+                    purpose: "background"; testId: "bg-choose"
+                    anchors.verticalCenter: parent.verticalCenter
+                    text: Studio.look.bgImage.length ? "Choose another…" : "Choose picture…"; icon: Theme.icon("image")
+                    onPicked: (path) => page.usePicture(path)
+                }
+            }
+        }
+        Item {   // pictures already on this computer: one click each
+            visible: page.mode === "image"
+            width: parent.width
+            height: picHead.height + 8 + (page.pictures.length ? picFlow.height : noPics.height) + 6
+            Item {
+                id: picHead
+                width: parent.width; height: 26
+                Column {
+                    anchors.verticalCenter: parent.verticalCenter
+                    Text { text: "Your pictures"; color: Theme.text
+                           font.family: Theme.font; font.pixelSize: Theme.fs; font.weight: Theme.wMedium }
+                    Text { text: "From Pictures, Downloads and Desktop, newest first"; color: Theme.textDim
+                           font.family: Theme.labelFont; font.pixelSize: Theme.fsSmall; font.weight: Theme.wLabel }
+                }
+                IconButton { anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter
+                             icon: Theme.icon("refresh"); text: "Look again"; onClicked: page.findPictures() }
+            }
+            Text {
+                id: noPics
+                visible: !page.pictures.length
+                y: picHead.height + 8; width: parent.width; wrapMode: Text.WordWrap
+                text: "No pictures found there. Choose a file, or drop a picture on this page."
+                color: Theme.textDim; font.family: Theme.labelFont; font.pixelSize: Theme.fsSmall; font.weight: Theme.wLabel
+            }
+            Flow {
+                id: picFlow
+                y: picHead.height + 8; width: parent.width; spacing: 8
+                Repeater {
+                    model: page.pictures
+                    Rectangle {
+                        id: tile
+                        required property string modelData
+                        required property int index
+                        readonly property string testId: "bg-pic-" + index
+                        width: 128; height: 80; radius: Theme.r(10); clip: true
+                        color: Theme.well
+                        border.color: tma.containsMouse ? Theme.hot : Theme.line
+                        border.width: tma.containsMouse ? 2 : 1
+                        Image {
+                            anchors.fill: parent; anchors.margins: 2
+                            source: "file://" + encodeURI(tile.modelData).replace(/#/g, "%23").replace(/\?/g, "%3F")
+                            sourceSize: Qt.size(256, 160); fillMode: Image.PreserveAspectCrop
+                            asynchronous: true; cache: false
+                        }
+                        MouseArea { id: tma; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
+                                    onClicked: page.usePicture(tile.modelData) }
+                        ToolTipLite { text: tile.modelData.split("/").pop(); shown: tma.containsMouse }
+                    }
+                }
             }
         }
         TokenChoice {

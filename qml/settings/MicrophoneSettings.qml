@@ -8,7 +8,7 @@ Page {
     id: page
     readonly property int si: Math.min(bm.selectedStrip, Math.max(0, bm.hwCount - 1))
     readonly property var s: { bm.revision; return bm.strip(si) }
-    property int tickRef: bm.tick
+    readonly property QtObject inMeter: bm.meterPoint(false, page.si, 2)
 
     ChannelPicker { hardwareOnly: true; label: "Channel" }
 
@@ -27,7 +27,7 @@ Page {
             width: parent.width; spacing: 6
             Text { text: "Incoming level"; color: Theme.textDim; font.family: Theme.labelFont; font.pixelSize: Theme.fsSmall; font.weight: Theme.wStrong }
             HMeter { width: parent.width; height: 8
-                     value: { page.tickRef; return bm.stripMeter(page.si, 2) } peak: { page.tickRef; return bm.stripPeak(page.si, 2) } }
+                     value: page.inMeter ? page.inMeter.value : 0; peak: page.inMeter ? page.inMeter.peak : 0 }
             Text { width: parent.width; wrapMode: Text.WordWrap
                    text: "Speak at your normal volume: the level should sit in the pink part and never reach the end. If it does, lower the microphone's gain in your system settings."
                    color: Theme.textDim; font.family: Theme.labelFont; font.weight: Theme.wLabel; font.pixelSize: Theme.fsSmall }

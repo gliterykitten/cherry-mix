@@ -10,7 +10,8 @@ Rectangle {
     readonly property var b: { bm.revision; return bm.bus(bi) }
     readonly property bool isA: b.isA === true
     readonly property color accent: isA ? Theme.pink : Theme.lavender
-    property int tickRef: bm.tick
+    readonly property QtObject m0: bm.meterPoint(true, card.bi, 0)
+    readonly property QtObject m1: bm.meterPoint(true, card.bi, 1)
 
     implicitHeight: col.implicitHeight + 24
     radius: Theme.radius
@@ -73,9 +74,9 @@ Rectangle {
         Column {
             width: parent.width; spacing: 4
             HMeter { width: parent.width; height: 6
-                     value: { card.tickRef; return bm.busMeter(card.bi, 0) } peak: { card.tickRef; return bm.busPeak(card.bi, 0) } }
+                     value: card.m0 ? card.m0.value : 0; peak: card.m0 ? card.m0.peak : 0 }
             HMeter { width: parent.width; height: 6
-                     value: { card.tickRef; return bm.busMeter(card.bi, 1) } peak: { card.tickRef; return bm.busPeak(card.bi, 1) } }
+                     value: card.m1 ? card.m1.value : 0; peak: card.m1 ? card.m1.peak : 0 }
         }
         Item {
             width: parent.width; height: 28

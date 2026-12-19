@@ -6,7 +6,6 @@ import ".."
 
 Page {
     id: page
-    property int tickRef: bm.tick
 
     component RenameHint: Rectangle {
         visible: bm.needsRestart
@@ -51,7 +50,7 @@ Page {
         Text { visible: !cr.hw; width: parent.width; wrapMode: Text.WordWrap
                text: "Apps play into “Cherry " + cr.s.label + "”. Pick it as the output in an app, or move apps in Audio Routing."
                color: Theme.textDim; font.family: Theme.labelFont; font.weight: Theme.wLabel; font.pixelSize: Theme.fsSmall }
-        HMeter { width: parent.width; height: 5; value: { page.tickRef; return bm.stripMeter(cr.ix, cr.hw ? 2 : 0) } }
+        HMeter { width: parent.width; height: 5; readonly property QtObject mp: bm.meterPoint(false, cr.ix, cr.hw ? 2 : 0); value: mp ? mp.value : 0 }
         Rectangle { width: parent.width; height: 1; color: Theme.lineSoft }
     }
 

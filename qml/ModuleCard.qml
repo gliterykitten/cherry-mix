@@ -194,7 +194,7 @@ Rectangle {
         target: bm
         enabled: mc.vizKind === "history"
         function onTicked() {
-            if (bm.tick % 2) return
+            if (bm.tick % Math.max(1, Math.round(bm.tickHz / 15))) return   // 15 points a second: 90 = 6 s
             let v = mc.on ? mc.grValue() : 0
             if (mc.moduleId === "agc") v = mc.on ? (mc.tel.agc || 0) + 12 : 0
             v = Math.round(Math.max(0, v) * 10) / 10

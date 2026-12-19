@@ -115,6 +115,12 @@ class ThemeStore : public QObject {
     return ws.contains(QFontDatabase::Symbol) && !ws.contains(QFontDatabase::Latin);
   }
   Q_INVOKABLE QVariantMap setBackgroundImage(const QString& path);   // {ok, message}
+  /// Pictures in Pictures, Downloads and Desktop (and one folder down), newest
+  /// first, at most `limit`: one click picks a background without a file window.
+  Q_INVOKABLE QStringList findPictures(int limit = 30) const;
+  /// Deletes copied background pictures (and their blurred copies) that no
+  /// theme and not the applied look use any more. Returns how many went.
+  int prunePictures();
 
   // ---- helpers
   Q_INVOKABLE static double contrast(const QString& a, const QString& b);
@@ -148,6 +154,7 @@ class ThemeStore : public QObject {
   void portalResponse(uint response, const QVariantMap& results);
 
  private:
+  mutable int portal_ = -1;   // -1 not checked yet, 0 no file window, 1 yes
   struct Theme {
     QString id, name;
     QVariantMap look;

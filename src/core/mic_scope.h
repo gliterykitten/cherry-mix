@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Cherry — analysis behind the live microphone bar.
 //
-// Fed ~30 times a second (UI thread) with the newest samples from the
+// Fed 30 or 60 times a second (UI thread, see setFrameRate) with the newest samples from the
 // engine's ScopeTap (see meters.h). Produces what the bar draws:
 //   * level / peak of the samples that arrived since the last frame (dBFS)
 //   * an envelope history (one value per frame) for the scrolling voice view
@@ -20,7 +20,7 @@ class MicScope {
  public:
   static constexpr int kFft = 1024;
   static constexpr int kBands = 48;
-  static constexpr int kHistory = 256;
+  static constexpr int kHistory = 512;   // 8.5 s at 60 frames a second
   static constexpr float kFloorDb = -60.0f;  // bottom of the level meter
   // Envelope/level below this counts as "no sound" (typical quiet-room noise
   // floor of a USB mic is -65..-55 dBFS RMS), so the bar comes to rest.
@@ -30,6 +30,12 @@ class MicScope {
   MicScope();
   void setSampleRate(float fs);
   float sampleRate() const { return fs_; }
+  /// How often update() is called. Fall-off, hold times and smoothing are
+  /// set per second, so the bar moves at the same speed at any rate.
+  void setFrameRate(int hz);
+  int frameRate() const { return hz_; }
+  /// History frames that cover the same 8.5 s at any frame rate.
+  int historyFrames() const { return histFrames_; }
 
   /// `x` holds `count` newest samples (oldest first); the last `fresh` of
   /// them arrived since the previous call (fresh may exceed count after a
@@ -51,7 +57,7 @@ class MicScope {
   float history(int age) const { return hist_[(head_ - age + kHistory) % kHistory]; }
   /// True once nothing the bar draws can still move (all at rest). The UI
   /// then stops repainting until sound arrives.
-  bool calm() const { return quietFrames_ > kHistory && quiet(); }
+  bool calm() const { return quietFrames_ > histFrames_ && quiet(); }
 
   static float norm(float db) {
     const float v = (db - kFloorDb) / (0.0f - kFloorDb);
@@ -73,6 +79,8 @@ class MicScope {
   float levelDb_ = kFloorDb, peakDb_ = kFloorDb;
   int peakAge_ = 0;
   int activeHold_ = 0;
+  int hz_ = 30, histFrames_ = 256, peakHoldFrames_ = 30, activeHoldFrames_ = 10;
+  float fallDb_ = 1.2f, attack_ = 0.65f, release_ = 0.22f, decay_ = 0.78f;
 };
 
 }  // namespace bm

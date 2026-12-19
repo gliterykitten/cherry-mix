@@ -121,8 +121,8 @@ Rectangle {
             Text { text: "Input level"; color: Theme.textFaint; font.family: Theme.labelFont; font.pixelSize: Theme.fsTiny
                    font.weight: Theme.wStrong; anchors.verticalCenter: parent.verticalCenter }
             Text { anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter
-                   text: bm.micDb <= -60 ? "quiet" : Math.round(bm.micDb) + " dB"
-                   color: bm.micDb > -3 ? Theme.rose : Theme.textSoft
+                   text: bm.micReadout <= -60 ? "quiet" : bm.micReadout + " dB"
+                   color: bm.micReadout > -3 ? Theme.rose : Theme.textSoft
                    font.family: Theme.labelFont; font.pixelSize: Theme.fsTiny; font.weight: Theme.wStrong }
         }
         HMeter { width: parent.width; height: 6; value: bm.micLevel; peak: bm.micPeak; clipAt: 0.95 }

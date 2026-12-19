@@ -60,8 +60,18 @@ Page {
                     Rectangle {   // a little window in this theme
                         id: mini
                         x: 10; y: 10; width: parent.width - 20; height: 80; radius: 9
-                        gradient: Gradient { GradientStop { position: 0; color: tile.p.bgTop } GradientStop { position: 1; color: tile.p.bg } }
+                        clip: true
+                        gradient: Gradient {
+                            orientation: tile.p.bgAcross ? Gradient.Horizontal : Gradient.Vertical
+                            GradientStop { position: 0; color: tile.p.bgA } GradientStop { position: 1; color: tile.p.bgB } }
                         border.color: tile.p.line
+                        Image {   // the theme's picture, small
+                            anchors.fill: parent; anchors.margins: 1
+                            visible: status === Image.Ready
+                            source: tile.p.picture || ""
+                            sourceSize: Qt.size(320, 160); fillMode: Image.PreserveAspectCrop
+                            asynchronous: true; cache: false
+                        }
                         Rectangle {   // sidebar
                             x: 1; y: 1; width: 42; height: parent.height - 2; radius: 9
                             color: Theme.alpha(tile.p.panel, 0.7)
