@@ -81,7 +81,15 @@ Controller::Controller(bool anotherInstance, QObject* parent)
     emit toastChanged();
   });
 
-  if (!anotherInstance_) startEngine();
+  recoverTimer_.setSingleShot(true);
+  connect(&recoverTimer_, &QTimer::timeout, this, [this] {
+    startEngine();
+    recoverEngine();   // still failing (PipeWire not back yet): try again later
+  });
+  if (!anotherInstance_) {
+    startEngine();
+    recoverEngine();   // PipeWire may not be up yet at login
+  }
   if (migrated) showToast(tr("Settings copied from %1").arg(q(migratedFrom)), "engine");
 }
 
@@ -109,6 +117,7 @@ void Controller::startEngine() {
   for (int b = 0; b < l.buses(); ++b) cfg.busTargets.push_back(s_.buses[b].target);
   for (int v = 0; v < l.virtualInputs; ++v) cfg.virtualInputLabels.push_back(s_.strips[l.hwInputs + v].label);
   for (int b = 0; b < l.bBuses; ++b) cfg.virtualMicLabels.push_back(s_.buses[l.aBuses + b].label);
+  cfg.defaultSourceNode = defaultMicNode();
   std::string err;
   engineStartedMs_ = QDateTime::currentMSecsSinceEpoch();
   engine_->start(cfg, &err);
@@ -116,6 +125,23 @@ void Controller::startEngine() {
   needsRestart_ = false;
   emit statusChanged();
   emit paramsChanged();
+}
+
+std::string Controller::defaultMicNode() const {
+  const int b = s_.layout.bBuses;
+  if (b == 0 || !prefsCache_.value(QStringLiteral("defaultMic")).toBool()) return {};
+  return bm::virtualMicNodeName(b > 1 ? 1 : 0);   // B2, the clean voice
+}
+
+void Controller::recoverEngine() {
+  if (anotherInstance_ || !engine_) return;
+  if (engine_->state() != bm::EngineState::Error) {
+    recoverDelayMs_ = 1000;
+    return;
+  }
+  if (recoverTimer_.isActive()) return;
+  recoverTimer_.start(recoverDelayMs_);
+  recoverDelayMs_ = std::min(recoverDelayMs_ * 2, 30000);
 }
 
 void Controller::restartEngine() {
@@ -418,6 +444,8 @@ const std::vector<PrefSpec>& prefSpecs() {
       {"meterRate", 'c', "smooth", {"fluid", "smooth", "light"}},
       {"micBar", 'b', "true", {}},
       {"renderer", 'c', "auto", {"auto", "gpu", "software"}},
+      // audio: make Cherry Microphone the system's default input
+      {"defaultMic", 'b', "true", {}},
       // notifications
       {"notifyProfiles", 'b', "true", {}},
       {"notifyPresets", 'b', "true", {}},
@@ -499,6 +527,10 @@ bool Controller::setPref(const QString& key, const QVariant& value) {
   rebuildPrefs();
   emit prefsChanged();
   saveTimer_.start();
+  if (key == QLatin1String("defaultMic") && engine_ && !anotherInstance_) {
+    engine_->setDefaultSourceNode(defaultMicNode());
+    refreshDevices();
+  }
   return true;
 }
 
@@ -641,7 +673,7 @@ void Controller::restartApp() {
   auto env = QProcessEnvironment::systemEnvironment();
   env.insert(QStringLiteral("BM_WAIT_FOR_LOCK"), QStringLiteral("1"));
   p.setProcessEnvironment(env);
-  if (p.startDetached()) QCoreApplication::quit();
+  if (p.startDetached()) QCoreApplication::exit(0);   // quit() would only hide the window
   else showToast(tr("Could not restart Cherry"));
 }
 
@@ -915,6 +947,7 @@ void Controller::applyVoicePreset(int i, const QString& preset) {
 void Controller::refreshDevices() {
   devicesPending_ = false;
   if (!engine_) return;
+  recoverEngine();
   const auto devs = engine_->devices();
   // Label "System default" with the device Cherry really uses: when the
   // session default is a Cherry device, that is the last real default.
@@ -1002,6 +1035,17 @@ void Controller::refreshDevices() {
     else if (!added.isEmpty() || !removed.isEmpty()) showToast(tr("Audio devices changed"), "devices");
   }
   knownDevices_ = std::move(now);
+
+  const std::string micNode = defaultMicNode();
+  const int b = s_.layout.bBuses;
+  const std::string micShown = b ? bm::virtualMicNodeName(b > 1 ? 1 : 0) : std::string();
+  defaultMicName_ = descOf(micShown);
+  if (defaultMicName_.isEmpty() && b)
+    defaultMicName_ = QStringLiteral("Cherry ") + q(s_.buses[s_.layout.aBuses + (b > 1 ? 1 : 0)].label);
+  if (micNode.empty()) defaultMicState_ = QStringLiteral("off");
+  else if (descOf(micNode).isEmpty()) defaultMicState_ = QStringLiteral("starting");
+  else if (engine_->defaultSourceName() == micNode) defaultMicState_ = QStringLiteral("default");
+  else defaultMicState_ = QStringLiteral("ready");
   emit devicesChanged();
 }
 

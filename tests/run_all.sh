@@ -44,6 +44,13 @@ if command -v wireplumber >/dev/null 2>&1; then
   python3 "$root/tests/e2e/run_e2e_reconnect.py" "$build" "$work/e2e-rc" || status=1
   source "$root/tests/e2e/pwenv.sh" stop
 
+  echo "== background: Cherry Microphone as the default input, tray, close to tray, recovery (sway + WirePlumber)"
+  export BM_PWENV_DIR="$work/pwenv-bg"
+  # shellcheck source=/dev/null
+  source "$root/tests/e2e/pwenv.sh" start --wireplumber
+  python3 "$root/tests/e2e/run_e2e_background.py" "$build" "$work/e2e-bg" || status=1
+  source "$root/tests/e2e/pwenv.sh" stop
+
   echo "== live microphone bar follows the real mic signal (private PipeWire + WirePlumber)"
   export BM_PWENV_DIR="$work/pwenv-mb"
   # shellcheck source=/dev/null

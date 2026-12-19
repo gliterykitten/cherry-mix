@@ -57,7 +57,7 @@ pwenv_start() {
 
 pwenv_stop() {
   if [ -f "$BM_PWENV_DIR/pids" ]; then
-    while read -r pid; do [ -n "$pid" ] && kill "$pid" 2>/dev/null; done < "$BM_PWENV_DIR/pids"
+    while read -r pid; do [ -n "$pid" ] && { kill "$pid" 2>/dev/null || true; }; done < "$BM_PWENV_DIR/pids"
     rm -f "$BM_PWENV_DIR/pids" "$BM_PWENV_DIR/wireplumber.pid"
   fi
   sleep 0.3

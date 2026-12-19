@@ -20,7 +20,7 @@ Page {
         title: "Startup"; icon: "qrc:/assets/icons/power.svg"
         SettingRow {
             title: "Launch at login"
-            description: "Starts Cherry minimised when you log in, so your virtual devices are always there."
+            description: "Starts Cherry in the tray when you log in, so Cherry Microphone and your other virtual devices are always there."
             Switch { checked: bm.autostart; onToggled: (v) => bm.autostart = v }
         }
         SettingRow {   // only for the AppImage: an installed Cherry is in the menu already

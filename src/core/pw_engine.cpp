@@ -122,6 +122,9 @@ struct PwEngine::Impl {
   std::map<uint32_t, PortRec> ports;
   std::map<uint32_t, LinkRec> graphLinks;
   std::string defaultSink, defaultSource;
+  std::string configuredSource;  // default.configured.audio.source (what WirePlumber saves)
+  bool sourceClaimed = false;    // defaultSourceNode written since the metadata appeared
+  bool tearingDown = false;
   // Last real (non-Cherry) defaults: where "System default" keeps pointing
   // after the user makes a Cherry device the session default.
   std::string lastRealSink, lastRealSource;
@@ -268,6 +271,25 @@ struct PwEngine::Impl {
   void setDefault(bool source, const std::string& name) {
     (source ? defaultSource : defaultSink) = name;
     if (!name.empty() && !isBunnyMixNodeName(name)) (source ? lastRealSource : lastRealSink) = name;
+  }
+
+  /// The user's choice of default input, as wpctl set-default writes it.
+  /// WirePlumber saves it and selects the device whenever it exists, so the
+  /// choice survives reboots, and apps fall back to a real mic while Cherry
+  /// is not running.
+  void writeConfiguredSource(const std::string& name) {
+    if (!metadata) return;
+    if (name.empty()) {
+      pw_metadata_set_property(metadata, PW_ID_CORE, "default.configured.audio.source", nullptr, nullptr);
+    } else {
+      const std::string v = "{\"name\":\"" + name + "\"}";
+      pw_metadata_set_property(metadata, PW_ID_CORE, "default.configured.audio.source", "Spa:String:JSON", v.c_str());
+    }
+  }
+  void claimDefaultSource() {
+    if (sourceClaimed || !metadata || cfg.defaultSourceNode.empty()) return;
+    sourceClaimed = true;
+    if (configuredSource != cfg.defaultSourceNode) writeConfiguredSource(cfg.defaultSourceNode);
   }
 
   uint32_t enginePort(const std::string& portName) const {
@@ -464,6 +486,9 @@ struct PwEngine::Impl {
             d->setDefault(false, parseNameJson(value));
           } else if (std::strcmp(key, "default.audio.source") == 0) {
             d->setDefault(true, parseNameJson(value));
+          } else if (std::strcmp(key, "default.configured.audio.source") == 0) {
+            d->configuredSource = parseNameJson(value);
+            return 0;
           } else {
             return 0;
           }
@@ -474,6 +499,11 @@ struct PwEngine::Impl {
         return e;
       }();
       pw_metadata_add_listener(d->metadata, &d->metadataListener, &mev, d);
+      // Properties arrive first (listeners get the current ones on add), so
+      // the claim can compare against what is configured. A restarted
+      // WirePlumber publishes a new metadata object: claim again then.
+      d->sourceClaimed = false;
+      d->claimDefaultSource();
       return;
     } else {
       return;
@@ -484,6 +514,17 @@ struct PwEngine::Impl {
 
   static void onGlobalRemove(void* data, uint32_t id) {
     auto* d = static_cast<Impl*>(data);
+    if (!d->tearingDown) {
+      auto n = d->nodes.find(id);
+      const bool mine = id == d->engineNode ||
+                        (n != d->nodes.end() && std::any_of(d->ownedNodes.begin(), d->ownedNodes.end(),
+                                                            [&](const auto& on) { return on->name == n->second.name; }));
+      if (mine) {
+        // Someone removed a Cherry device: the app restarts the engine.
+        d->setError("a Cherry device was removed");
+        d->state = EngineState::Error;
+      }
+    }
     bool changed = d->nodes.erase(id) + d->ports.erase(id) + d->graphLinks.erase(id) > 0;
     if (id == d->engineNode) d->engineNode = SPA_ID_INVALID;
     if (id == d->metadataId && d->metadata) {
@@ -641,6 +682,7 @@ struct PwEngine::Impl {
   }
 
   void teardownLocked() {
+    tearingDown = true;
     for (auto& [k, ml] : links) destroyLink(*ml);
     links.clear();
     if (timer && tloop) pw_loop_destroy_source(pw_thread_loop_get_loop(tloop), timer);
@@ -671,6 +713,9 @@ struct PwEngine::Impl {
       core = nullptr;
     }
     initialSyncDone = false;
+    sourceClaimed = false;
+    configuredSource.clear();
+    tearingDown = false;
     sessionManager = false;
     initialSyncSeq = -1;
     nodes.clear();
@@ -735,7 +780,10 @@ bool PwEngine::start(const EngineConfig& cfgIn, std::string* error) {
       auto* d = static_cast<Impl*>(data);
       if (id == PW_ID_CORE) {
         d->setError(std::string("PipeWire: ") + (message ? message : spa_strerror(res)));
-        if (res == -EPIPE) d->state = EngineState::Error;
+        if (res == -EPIPE) {
+          d->state = EngineState::Error;  // PipeWire went away: the app reconnects
+          d->notify();
+        }
       }
     };
     e.done = [](void* data, uint32_t id, int seq) {
@@ -844,6 +892,24 @@ bool PwEngine::moveStream(uint32_t streamId, const std::string& targetNodeName) 
   }
   pw_thread_loop_unlock(d->tloop);
   return ok;
+}
+
+void PwEngine::setDefaultSourceNode(const std::string& node) {
+  if (!d->tloop) {
+    d->cfg.defaultSourceNode = node;
+    return;
+  }
+  pw_thread_loop_lock(d->tloop);
+  const std::string was = d->cfg.defaultSourceNode;
+  d->cfg.defaultSourceNode = node;
+  if (!node.empty()) {
+    d->sourceClaimed = false;
+    d->claimDefaultSource();
+  } else if (!was.empty() && d->configuredSource == was) {
+    // Hand the default back to the real microphone it replaced.
+    d->writeConfiguredSource(d->lastRealSource);
+  }
+  pw_thread_loop_unlock(d->tloop);
 }
 
 std::vector<DeviceInfo> PwEngine::devices() const {

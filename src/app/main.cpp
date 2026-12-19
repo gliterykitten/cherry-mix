@@ -21,6 +21,7 @@
 
 #include "controller.h"
 #include "mic_visualizer.h"
+#include "tray.h"
 #include "core/instance_lock.h"
 
 namespace {
@@ -185,7 +186,7 @@ int main(int argc, char** argv) {
                           "page");
   QCommandLineOption select("select", "Select strip N (1-based) on the voice pages.", "n");
   QCommandLineOption settingsPage("settings-page", "Same as --page (kept for older scripts).", "page");
-  QCommandLineOption minimized("minimized", "Start minimised (used by \"Launch at login\").");
+  QCommandLineOption minimized("minimized", "Start hidden, in the tray (used by \"Start with System\").");
   QCommandLineOption renderer("renderer",
                               "Renderer: auto | gpu | software (default: the Performance setting, or $BM_RENDERER).",
                               "name");
@@ -234,6 +235,8 @@ int main(int argc, char** argv) {
     }
   }
   qunsetenv("BM_WAIT_FOR_LOCK");
+  // Cherry is already running (maybe hidden in the tray): show that window.
+  if (another && !cli.isSet(shot) && Tray::activateRunningInstance()) return 0;
 
   Controller controller(another);
   if (cli.isSet(select)) controller.setSelectedStrip(cli.value(select).toInt() - 1);
@@ -261,6 +264,11 @@ int main(int argc, char** argv) {
   engine.rootContext()->setContextProperty("bm", &controller);
   engine.rootContext()->setContextProperty("startPage", start);
   engine.rootContext()->setContextProperty("keepGeometry", keepGeometry);
+  // Closing the window hides it; the audio keeps running. Quit from the tray
+  // or with Ctrl+Q. (Not for screenshots, nor when another Cherry owns the
+  // engine: then there is nothing to keep running.)
+  engine.rootContext()->setContextProperty("hideOnClose", !cli.isSet(shot) && !another);
+  engine.rootContext()->setContextProperty("startHidden", cli.isSet(minimized) && !cli.isSet(shot) && !another);
   // --size WxH: the window opens at that size (set before it is shown, so it
   // never appears at the default size first).
   QSize startSize;
@@ -282,7 +290,22 @@ int main(int argc, char** argv) {
   if (engine.rootObjects().isEmpty()) return 1;
   auto* win = qobject_cast<QQuickWindow*>(engine.rootObjects().first());
   if (win && !cli.isSet(shot)) new ExposureWatch(win, &controller);
-  if (win && cli.isSet(minimized) && !cli.isSet(shot)) win->showMinimized();
+  Tray tray;
+  if (win && !cli.isSet(shot) && !another && tray.start()) {
+    tray.setAutostart(controller.autostart());
+    QObject::connect(&tray, &Tray::showRequested, win, [win] {
+      if (win->visibility() == QWindow::Minimized) win->showNormal();
+      else win->show();
+      win->raise();
+      win->requestActivate();
+    });
+    QObject::connect(&tray, &Tray::hideRequested, win, &QWindow::hide);
+    // exit(), not quit(): Qt's quit first asks the window to close, which hides it instead.
+    QObject::connect(&tray, &Tray::quitRequested, &app, [] { QCoreApplication::exit(0); });
+    QObject::connect(&tray, &Tray::autostartToggled, &controller, &Controller::setAutostart);
+    QObject::connect(&controller, &Controller::autostartChanged, &tray,
+                     [&] { tray.setAutostart(controller.autostart()); });
+  }
 
   if (win && cli.isSet(shot)) {
     const QString file = cli.value(shot);

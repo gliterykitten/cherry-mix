@@ -64,6 +64,16 @@ Page {
         subtitle: "These appear in every app's sound settings. Rename them here."
         headerRight: IconButton { visible: bm.needsRestart; primary: true; icon: "qrc:/assets/icons/refresh.svg"; text: "Apply new names"
                                   onClicked: bm.restartEngine() }
+        SettingRow {
+            width: parent.width
+            title: "Use " + (bm.defaultMicName || "Cherry Microphone") + " as the default microphone"
+            description: bm.defaultMicState === "default" ? "On: it is your system's default input, so Discord, OBS, browsers and games use your processed voice."
+                       : bm.defaultMicState === "ready" ? "Another input is the default right now. Cherry makes it the default again the next time it starts."
+                       : bm.defaultMicState === "starting" ? "Starting " + (bm.defaultMicName || "Cherry Microphone") + "…"
+                       : "Off: apps use your system's own default input."
+            Switch { readonly property string testId: "defaultMic"
+                     checked: bm.prefs.defaultMic; onToggled: (v) => bm.setPref("defaultMic", v) }
+        }
         Grid {
             id: vg
             readonly property int n: Math.min(2, Math.max(1, Math.floor(width / 380)))

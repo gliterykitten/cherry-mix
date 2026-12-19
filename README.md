@@ -42,7 +42,7 @@ Cherry doesn't add any buffering of its own, so your desktop audio reaches your 
  Line in ────┤   voice chain per strip  │  A2 / A3           (more outputs)
              ├──► fader · mute · solo ──┤
  Desktop ────┤   route to any bus       │  B1 Stream Mic     ─► OBS
- Music ──────┤                          │  B2 Chat Mic       ─► Discord
+ Music ──────┤                          │  B2 Microphone     ─► every app (default)
  Voice Chat ─┘                          └─ B3 Stream Desktop ─► OBS desktop audio
  (virtual inputs:                           (virtual microphones)
   apps play into these)
@@ -62,22 +62,22 @@ All you need is a Linux desktop with **PipeWire**. If you're on Arch, CachyOS, F
 
 ### The easy way: AppImage (works on any distro)
 
-**1. Download** [`Cherry-1.0.3-x86_64.AppImage`](https://github.com/gliterykitten/cherry-mix/raw/download/Cherry-1.0.3-x86_64.AppImage) (also on the [Releases](https://github.com/gliterykitten/cherry-mix/releases) page), or in a terminal:
+**1. Download** [`Cherry-1.1.0-x86_64.AppImage`](https://github.com/gliterykitten/cherry-mix/raw/download/Cherry-1.1.0-x86_64.AppImage) (also on the [Releases](https://github.com/gliterykitten/cherry-mix/releases) page), or in a terminal:
 
 ```bash
-curl -LO https://github.com/gliterykitten/cherry-mix/raw/download/Cherry-1.0.3-x86_64.AppImage
+curl -LO https://github.com/gliterykitten/cherry-mix/raw/download/Cherry-1.1.0-x86_64.AppImage
 ```
 
 **2. Make it executable:**
 
 ```bash
-chmod +x Cherry-1.0.3-x86_64.AppImage
+chmod +x Cherry-1.1.0-x86_64.AppImage
 ```
 
 **3. Add it to your app menu and start it:**
 
 ```bash
-./Cherry-1.0.3-x86_64.AppImage --install-menu-entry
+./Cherry-1.1.0-x86_64.AppImage --install-menu-entry
 ```
 
 That's it. Cherry is now in your app launcher like any other app. You can add or remove the menu entry later from inside Cherry too (**General → General → App menu**). If you ever move the AppImage somewhere else, just open it once from its new spot and the menu entry will follow.
@@ -146,10 +146,10 @@ In your system sound settings, set the output to **Cherry Desktop**. Or move jus
 Add two *Audio Input Capture* sources: **Cherry Stream Mic** (your voice) and **Cherry Stream Desktop** (everything else). They show up as separate tracks.
 
 **6. Connect Discord.**
-In *Voice & Video*, set Input to **Cherry Chat Mic** and Output to **Cherry Voice Chat**. Then turn off Discord's own noise suppression and echo cancellation. Cherry already cleans up your voice, and cleaning it twice makes it sound worse.
+Cherry makes **Cherry Microphone** your system's default input, so Discord, browsers and games already hear your clean voice, with nothing to pick. In Discord's *Voice & Video*, leave Input on Default (or pick **Cherry Microphone**) and set Output to **Cherry Voice Chat**. Then turn off Discord's own noise suppression and echo cancellation. Cherry already cleans up your voice, and cleaning it twice makes it sound worse.
 
 **7. Balance the mix.**
-On **Mixer → Audio Mixer**, set the volume of each channel and use the A/B buttons to choose where it goes. For example, keep game sound off the Chat Mic so your friends don't hear it twice.
+On **Mixer → Audio Mixer**, set the volume of each channel and use the A/B buttons to choose where it goes. For example, keep game sound off Cherry Microphone so your friends don't hear it twice.
 
 **8. Save it.**
 Under **General → General → Profiles**, save your setup as a profile ("Streaming", "Gaming", "Calls") and switch between them with one click.
@@ -172,6 +172,12 @@ windowrulev2 = float, class:^(cherry)$                 # optional: open floating
 windowrulev2 = opacity 0.98 0.96, class:^(cherry)$     # optional: with blur behind it
 ```
 
+### Tray and closing the window
+
+Closing Cherry's window (the close button, or Super+Q on Hyprland) only hides it: your mic processing and virtual devices keep running. To bring it back, click the cherry in your tray, or just open Cherry again from the app menu. To really quit, use **Quit Cherry** in the tray menu or press **Ctrl+Q** in the window.
+
+The tray icon shows up in any bar with a system tray: waybar's `tray` module, KDE Plasma, or GNOME with the AppIndicator extension. **Start with System** (in the tray menu, or **General → General → Launch at login**) starts Cherry hidden in the tray when you log in. It uses the standard autostart folder (`~/.config/autostart`), which KDE, GNOME and Hyprland with uwsm read. If Cherry doesn't start at login on Hyprland, add it to your Hyprland config's startup commands (`exec-once`), with `--minimized` after the program, for example `cherry --minimized` or `~/Cherry-1.1.0-x86_64.AppImage --minimized`.
+
 ### Run it without the window
 
 ```bash
@@ -186,6 +192,7 @@ The background engine uses whatever you set up in the window. Only one of them c
 |---|---|
 | "Cherry couldn't reach PipeWire" | Start PipeWire: `systemctl --user enable --now pipewire pipewire-pulse wireplumber` |
 | No sound in your headphones | **Audio → Audio Devices** → choose your headphones for **A1** |
+| No tray icon | Your bar needs a system tray (on waybar, add the `tray` module). Without one, open Cherry from the app menu to bring its window back |
 | OBS or Discord doesn't list the Cherry mics | Cherry (or its background service) has to be running. The virtual devices only exist while it is |
 | Moving apps between devices doesn't work | Install `wireplumber` |
 | *fusermount not found* when starting the AppImage | Install `fuse3` |
@@ -197,7 +204,9 @@ The background engine uses whatever you set up in the window. Only one of them c
 ## Features
 
 - **One window**: a sidebar with four groups (General, Audio, Mixer, Application) and 19 pages, searchable with Ctrl+F.
-- **Virtual inputs** (`Cherry Desktop`, `Music`, `Voice Chat`) and **virtual microphones** (`Stream Mic`, `Chat Mic`, `Stream Desktop`).
+- **Virtual inputs** (`Cherry Desktop`, `Music`, `Voice Chat`) and **virtual microphones** (`Stream Mic`, `Microphone`, `Stream Desktop`).
+- **Cherry Microphone is your default input**: every app uses your processed voice without picking a device. The choice is kept across reboots, and apps go back to your real mic while Cherry isn't running. Turn it off under **Audio → Audio Devices**.
+- **Lives in the tray**: closing the window hides it and the audio keeps running. The tray menu has Show, Hide, Start with System and Quit.
 - **Mixer**: per-channel volume, balance, mute, solo, mono, and routing to any output; meters with peak hold.
 - **Voice chain**: AI noise suppression (RNNoise), high-pass, noise gate, expander, AGC, 5-band parametric EQ, de-esser, compressor, reverb, limiter. Any order, on any channel, with presets.
 - **App routing**: move any app's playback or recording to any Cherry channel.
@@ -280,7 +289,7 @@ This runs the unit tests, the sound-quality benchmarks and end-to-end tests. The
 Test dependencies on Arch:
 
 ```bash
-sudo pacman -S --needed python-numpy python-scipy espeak-ng wireplumber xorg-server-xvfb xdotool
+sudo pacman -S --needed python-numpy python-scipy espeak-ng wireplumber xorg-server-xvfb xdotool sway python-dbus-next
 ```
 
 ## Things it can't do yet

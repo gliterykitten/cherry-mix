@@ -21,7 +21,7 @@ Window {
     width: startSize.width > 0 ? startSize.width : Math.min(1280, freeW)
     height: startSize.height > 0 ? startSize.height : Math.min(820, freeH)
     minimumWidth: Math.min(900, freeW); minimumHeight: Math.min(600, freeH)
-    visible: true
+    visible: !startHidden            // "Start with System" starts in the tray
     color: "transparent"          // a compositor (e.g. Hyprland) can blur behind us
 
     // ---- app settings (stored with the session, see prefSpecs() in controller.cpp)
@@ -68,7 +68,13 @@ Window {
     onXChanged: geometrySave.restart()
     onYChanged: geometrySave.restart()
     onVisibilityChanged: geometrySave.restart()
-    onClosing: saveGeometry()
+    onClosing: (close) => {
+        saveGeometry()
+        if (hideOnClose) {             // hide to the tray; the audio keeps running
+            close.accepted = false
+            win.hide()
+        }
+    }
     Component.onCompleted: {
         if (!keepGeometry) restoreGeometry()
         restored = true
@@ -203,7 +209,7 @@ Window {
     }
 
     Shortcut { sequence: "Escape"; enabled: win.searchOpen; onActivated: win.endSearch() }   // ends a search
-    Shortcut { sequences: [StandardKey.Quit]; onActivated: Qt.quit() }
+    Shortcut { sequences: [StandardKey.Quit]; onActivated: Qt.exit(0) }   // exit, not quit: quit asks the window to close, which only hides it
     Shortcut { sequences: [StandardKey.Preferences, "Ctrl+,"]; onActivated: win.current = "general" }
     Shortcut { sequence: "Ctrl+F"; onActivated: win.startSearch() }
     Shortcut { sequences: ["Ctrl+PgDown", "Ctrl+Tab"]; onActivated: win.stepPage(1) }      // next page

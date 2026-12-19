@@ -257,6 +257,22 @@ def controls_work(app, sw, display):
     open_category(app, sw, display, "notifications")
     click_control(app, sw, display, "notifyApps", "notifyApps", "false")
     click_control(app, sw, display, "notifyApps", "notifyApps", "<default>")
+    # Devices > "Use Cherry Microphone as the default microphone": the choice
+    # WirePlumber keeps follows the switch.
+    open_category(app, sw, display, "devices")
+    click_control(app, sw, display, "defaultMic", "defaultMic", "false")
+    check(bool(wait_for(lambda: configured_source() != "bunnymix.vmic2", 4)),
+          f"switched off, Cherry Microphone is no longer the configured default input ({configured_source()})")
+    click_control(app, sw, display, "defaultMic", "defaultMic", "<default>")
+    check(bool(wait_for(lambda: configured_source() == "bunnymix.vmic2", 4)),
+          f"switched on, it is the configured default input again ({configured_source()})")
+
+
+def configured_source():
+    out = subprocess.run(["pw-metadata", "-n", "default", "0", "default.configured.audio.source"],
+                         capture_output=True, text=True).stdout
+    m = re.search(r'"name"\s*:\s*"([^"]*)"', out)
+    return m.group(1) if m else ""
 
 
 def keys(app, sw, display, label):

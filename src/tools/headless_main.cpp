@@ -81,6 +81,9 @@ int main(int argc, char** argv) {
   cfg.quantum = s.quantum;
   cfg.lastRealDefaultSink = s.lastRealDefaultSink;
   cfg.lastRealDefaultSource = s.lastRealDefaultSource;
+  // Same as the window's "Use as the default microphone" (on unless turned off).
+  if (s.layout.bBuses > 0 && (!s.prefs.count("defaultMic") || s.prefs.at("defaultMic") != "false"))
+    cfg.defaultSourceNode = bm::virtualMicNodeName(s.layout.bBuses > 1 ? 1 : 0);
   for (int i = 0; i < s.layout.strips(); ++i) cfg.stripTargets.push_back(s.strips[i].target);
   for (int b = 0; b < s.layout.buses(); ++b) cfg.busTargets.push_back(s.buses[b].target);
   for (int v = 0; v < s.layout.virtualInputs; ++v) cfg.virtualInputLabels.push_back(s.strips[s.layout.hwInputs + v].label);

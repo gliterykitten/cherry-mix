@@ -63,6 +63,16 @@ The UI labels "System default" with the device chosen this way, not with the ses
 
 Clock drift between different hardware devices is handled by PipeWire's adaptive resampling of follower ALSA nodes, as for any PipeWire graph.
 
+### Decision: Cherry Microphone becomes the default input through WirePlumber
+
+Cherry Microphone is the B2 virtual mic (`bunnymix.vmic2`), which carries the processed voice. When the engine sees the session manager's "default" metadata, it writes `default.configured.audio.source` once, the same key `wpctl set-default` writes. WirePlumber saves that choice in its state file and picks the device whenever it exists, so the default survives reboots and PipeWire restarts, and apps fall back to a real mic while Cherry is not running. Cherry does not fight a choice made later in the system's sound settings; it claims the default again when it starts, or when WirePlumber restarts. Turning the setting off hands the default back to the last real mic. The Microphone strip follows "System default" through `pickDefaultDevice()`, which never picks a Cherry node, so Cherry never records itself.
+
+When PipeWire goes away (the core connection fails with `EPIPE`) or one of Cherry's own devices is removed, the engine reports an error and the app starts it again: after 1 s, then up to 30 s between tries. Nothing polls; the engine's graph-changed callback drives it.
+
+### Decision: the window hides to a tray icon written on D-Bus
+
+`src/app/tray.cpp` is a StatusNotifierItem with a dbusmenu menu, written directly on Qt D-Bus (QtWidgets' tray icon would need QApplication and the widgets library, and Qt Quick's labs tray is not installed everywhere). It registers with `org.kde.StatusNotifierWatcher` whenever one appears, so a bar started after Cherry still shows the icon. The window's close request (the close button, or a compositor's close such as Hyprland's `killactive`) hides the window; Ctrl+Q and the tray's Quit end the process with `QCoreApplication::exit()`, because Qt's `quit()` asks the windows to close first. A second launch finds the running Cherry on the bus (`io.github.gliterykitten.Cherry`, method `Activate`) and shows its window, so the window comes back even with no tray at all. A hidden window costs no UI work (see "the UI only redraws when something visible changes").
+
 ## Real-time safety
 
 | Rule | How |

@@ -99,7 +99,7 @@ Item {
         }
         Section {
             title: "Recording"
-            hint: "Point apps that use a microphone at a Cherry virtual mic — e.g. OBS → Stream Mic, Discord → Chat Mic."
+            hint: "Point apps that use a microphone at a Cherry virtual mic — e.g. OBS → Stream Mic. Cherry Microphone is the default input, so most apps use it on their own."
             apps: bm.recordingApps
             targets: bm.recordingTargets
             emptyText: "Nothing is listening to a microphone right now. Open Discord or OBS and pick a Cherry mic."

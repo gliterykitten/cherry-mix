@@ -58,6 +58,11 @@ class Controller : public QObject {
   Q_PROPERTY(QVariantList recordingApps READ recordingApps NOTIFY devicesChanged)
   Q_PROPERTY(QVariantList playbackTargets READ playbackTargets NOTIFY devicesChanged)
   Q_PROPERTY(QVariantList recordingTargets READ recordingTargets NOTIFY devicesChanged)
+  // Cherry Microphone (the virtual mic that becomes the system's default
+  // input): its device description, and "off" | "starting" | "ready" (exists,
+  // another input is the default) | "default".
+  Q_PROPERTY(QString defaultMicName READ defaultMicName NOTIFY devicesChanged)
+  Q_PROPERTY(QString defaultMicState READ defaultMicState NOTIFY devicesChanged)
 
   Q_PROPERTY(bool welcomeSeen READ welcomeSeen WRITE setWelcomeSeen NOTIFY uiChanged)
   // False while no Cherry window can be seen (main window hidden or
@@ -271,6 +276,13 @@ class Controller : public QObject {
   void micStripChanged();
   void scopeChanged();
 
+ public:
+  QString defaultMicName() const { return defaultMicName_; }
+  QString defaultMicState() const { return defaultMicState_; }
+  /// node.name of the virtual mic to make the default input, "" when the
+  /// setting is off.
+  std::string defaultMicNode() const;
+
  private slots:
   void onTick();
   void refreshDevices();
@@ -278,6 +290,9 @@ class Controller : public QObject {
 
  private:
   void startEngine();
+  /// After PipeWire went away or a Cherry device was removed: start the
+  /// engine again, waiting 1 s, then up to 30 s between tries.
+  void recoverEngine();
   void changed(bool publish = true);
   /// In-app notification. `kind` names the settings switch that allows it
   /// ("profiles", "presets", "apps", "engine", "devices"); "always" (errors,
@@ -327,7 +342,9 @@ class Controller : public QObject {
   QStringList profiles_;
   QString currentProfile_;
   QVariantList inputDevices_, outputDevices_, playbackApps_, recordingApps_, playbackTargets_, recordingTargets_;
-  QTimer tickTimer_, saveTimer_, toastTimer_, trimTimer_;
+  QTimer tickTimer_, saveTimer_, toastTimer_, trimTimer_, recoverTimer_;
+  int recoverDelayMs_ = 1000;
+  QString defaultMicName_, defaultMicState_ = QStringLiteral("off");
   std::function<void()> trimHook_;
   bool trimConnected_ = false;
   std::atomic<bool> devicesPending_{false};

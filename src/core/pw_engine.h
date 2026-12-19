@@ -55,6 +55,9 @@ struct EngineConfig {
   int quantum = 256;
   // Last real default devices from the previous run (see default_device.h).
   std::string lastRealDefaultSink, lastRealDefaultSource;
+  // One of our virtual mics to make the system's default input (WirePlumber
+  // keeps the choice across reboots). Empty: leave the default alone.
+  std::string defaultSourceNode;
 };
 
 enum class EngineState { Stopped, Connecting, Running, Error };
@@ -79,6 +82,10 @@ class PwEngine {
   /// Ask the session manager to move an application stream to `targetNode`
   /// (e.g. Discord's output to "BunnyMix Voice Chat"), like pavucontrol does.
   bool moveStream(uint32_t streamId, const std::string& targetNodeName);
+
+  /// Make one of our virtual mics the system's default input (`node`), or stop
+  /// doing so (empty: the default goes back to the last real microphone).
+  void setDefaultSourceNode(const std::string& node);
 
   std::vector<DeviceInfo> devices() const;
   std::string defaultSinkName() const;

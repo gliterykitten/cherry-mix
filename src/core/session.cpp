@@ -161,7 +161,7 @@ RouteMask routeFromString(const std::string& s, const Layout& l) {
 }
 
 const char* kDefaultVirtualLabels[kMaxVirtualInputs] = {"Desktop", "Music", "Voice Chat"};
-const char* kDefaultBLabels[kMaxBBuses] = {"Stream Mic", "Chat Mic", "Stream Desktop"};
+const char* kDefaultBLabels[kMaxBBuses] = {"Stream Mic", "Microphone", "Stream Desktop"};
 }  // namespace
 
 Session defaultSessionFor(const Layout& layout) {
