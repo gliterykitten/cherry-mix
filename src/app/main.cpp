@@ -293,6 +293,8 @@ int main(int argc, char** argv) {
     engine.trimComponentCache();
     malloc_trim(0);
   });
+  // a new or re-blurred background picture leaves big decode buffers behind: tidy up after it too
+  QObject::connect(&studio, &ThemeStore::backgroundChanged, &controller, &Controller::pageShown);
   engine.load(QUrl(QStringLiteral("qrc:/qml/Main.qml")));
   if (engine.rootObjects().isEmpty()) return 1;
   auto* win = qobject_cast<QQuickWindow*>(engine.rootObjects().first());
