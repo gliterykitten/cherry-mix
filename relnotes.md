@@ -1,33 +1,30 @@
-Meet Cherry: a mixer and voice studio for PipeWire on Linux.
-
-Cherry gives you virtual devices, routing and a clean-sounding microphone in one soft pink window. Your stream gets your voice and your desktop audio on separate tracks, Discord hears only your voice, and you still hear everything in your headphones.
+Cherry 1.1.0 lives in your tray and makes your clean voice the default mic for every app.
 
 ## Install
 
-Download **Cherry-1.0.3-x86_64.AppImage** below, then:
+Download **Cherry-1.1.0-x86_64.AppImage** below, then:
 
 ```bash
-chmod +x Cherry-1.0.3-x86_64.AppImage
+chmod +x Cherry-1.1.0-x86_64.AppImage
 ```
 
 ```bash
-./Cherry-1.0.3-x86_64.AppImage --install-menu-entry
+./Cherry-1.1.0-x86_64.AppImage --install-menu-entry
 ```
 
-That's it! Cherry is now in your app menu. The [README](https://github.com/gliterykitten/cherry-mix#install) has the full install guide and a [5-minute setup tutorial](https://github.com/gliterykitten/cherry-mix#tutorial-set-up-your-studio-in-5-minutes).
+Already have Cherry? Quit it, delete the old AppImage and run the two lines above. Your settings stay.
 
-## What you get
+## What's new
 
-- **A mixer** with volume, mute, solo and level meters on every channel, and A/B buttons to send each one wherever you want.
-- **Virtual devices** your apps can play into, and virtual mics OBS and Discord can record from.
-- **A clean voice**: AI noise removal plus EQ, compressor, gate, de-esser and limiter. Pick Natural, Broadcast or Noisy room and you're done, or tweak every knob yourself.
-- **App routing**: move any app's sound to any channel.
-- **Profiles** to switch between setups in one click.
-- **A live mic bar** that shows your voice as you talk.
-- **Cherry adds no delay** to your desktop audio on its way to your headphones.
+- **Cherry Microphone is your default input.** Discord, OBS, browsers and games use your processed voice without picking a device. It's kept across reboots, and apps go back to your real mic while Cherry isn't running. You can turn it off under Audio → Audio Devices.
+- **Tray icon** with Show Cherry, Hide Cherry, Start with System and Quit Cherry.
+- **Closing hides.** The close button (or Super+Q on Hyprland) hides Cherry and your audio keeps running. Open Cherry again from the app menu, or click the tray icon, to get the window back. Quit from the tray or with Ctrl+Q.
+- **Comes back on its own** if PipeWire or WirePlumber restarts.
+- The virtual mic that was called Chat Mic is now Cherry Microphone.
 
-## Requirements
+## Good to know
 
-A Linux desktop with PipeWire and `fuse3` (for the AppImage). The AppImage needs glibc 2.39 or newer (Ubuntu 24.04, Fedora 40, current Arch and CachyOS).
+- The tray icon needs a bar with a system tray, like waybar's `tray` module.
+- On Hyprland without uwsm, "Start with System" may not run at login. Add `exec-once` with the AppImage and `--minimized` to your Hyprland config instead.
 
 Found a bug or have an idea? [Open an issue](https://github.com/gliterykitten/cherry-mix/issues).
