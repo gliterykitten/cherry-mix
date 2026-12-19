@@ -1,30 +1,33 @@
-Cherry 1.1.0 lives in your tray and makes your clean voice the default mic for every app.
+Cherry 1.2.0 lets you make it look the way you like: fonts, colours, themes, backgrounds and more, all under the new Customize group.
 
 ## Install
 
-Download **Cherry-1.1.0-x86_64.AppImage** below, then:
+Download **Cherry-1.2.0-x86_64.AppImage** below, then:
 
 ```bash
-chmod +x Cherry-1.1.0-x86_64.AppImage
+chmod +x Cherry-1.2.0-x86_64.AppImage
 ```
 
 ```bash
-./Cherry-1.1.0-x86_64.AppImage --install-menu-entry
+./Cherry-1.2.0-x86_64.AppImage --install-menu-entry
 ```
 
-Already have Cherry? Quit it, delete the old AppImage and run the two lines above. Your settings stay.
+Already have Cherry? Quit it from the tray, delete the old AppImage and run the two lines above. Your settings and your look stay.
 
 ## What's new
 
-- **Cherry Microphone is your default input.** Discord, OBS, browsers and games use your processed voice without picking a device. It's kept across reboots, and apps go back to your real mic while Cherry isn't running. You can turn it off under Audio → Audio Devices.
-- **Tray icon** with Show Cherry, Hide Cherry, Start with System and Quit Cherry.
-- **Closing hides.** The close button (or Super+Q on Hyprland) hides Cherry and your audio keeps running. Open Cherry again from the app menu, or click the tray icon, to get the window back. Quit from the tray or with Ctrl+Q.
-- **Comes back on its own** if PipeWire or WirePlumber restarts.
-- B1 is now Cherry Microphone and B2 is Stream Mic.
+- **Customize.** Everything about the look in one place. Changes show up as you make them, with Undo, Redo, Reset and Restore defaults in the bar at the bottom. Nothing is kept until you click Apply.
+- **Typography.** A font, size and weight for body text, headings, buttons and labels. Use any font on your system or add your own `.ttf` or `.otf`.
+- **Colors.** Every colour in the window, from the accent to slider fills, meters and focus rings, with a readability check.
+- **Themes.** Cherry Blush, Cream, Rose and the new Cherry Dark, plus your own. Save, rename, duplicate and delete them, switch between light and dark, and share a theme as one file.
+- **Backgrounds.** A solid colour, a gradient or your own picture, with blur, opacity and a layer that keeps text readable.
+- **UI Appearance, Layout and Effects.** Corners, borders, shadows, spacing, control sizes, button and slider styles, sidebar and card widths, transparency and animations.
+- **Presets.** Compact, Roomy, Large text, Sharp, Soft, Minimal and Calm, one click each.
+- The profile menu's background shows properly again, and the mic bar's buttons fit inside it.
 
 ## Good to know
 
-- The tray icon needs a bar with a system tray, like waybar's `tray` module.
-- On Hyprland without uwsm, "Start with System" may not run at login. Add `exec-once` with the AppImage and `--minimized` to your Hyprland config instead.
+- Interface size moved to **Customize → Layout**.
+- Your themes are in `~/.config/bunnymix/themes`, so you can back them up or share them.
 
 Found a bug or have an idea? [Open an issue](https://github.com/gliterykitten/cherry-mix/issues).
