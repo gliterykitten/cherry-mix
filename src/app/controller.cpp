@@ -130,7 +130,7 @@ void Controller::startEngine() {
 std::string Controller::defaultMicNode() const {
   const int b = s_.layout.bBuses;
   if (b == 0 || !prefsCache_.value(QStringLiteral("defaultMic")).toBool()) return {};
-  return bm::virtualMicNodeName(b > 1 ? 1 : 0);   // B2, the clean voice
+  return bm::virtualMicNodeName(0);   // B1, the clean voice
 }
 
 void Controller::recoverEngine() {

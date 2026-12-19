@@ -9,7 +9,7 @@ New versions of Cherry are listed here. Versions follow [Semantic Versioning](ht
 - **Closing hides.** Closing the window (or Super+Q on Hyprland) hides Cherry and the audio keeps running. Opening Cherry again from the app menu shows the same window. Quit from the tray or with Ctrl+Q.
 - **Comes back on its own.** If PipeWire or WirePlumber restarts, Cherry reconnects and its devices come back, with no need to restart it.
 - **Start with System** starts Cherry hidden in the tray.
-- The virtual mic that was called Chat Mic is now Cherry Microphone.
+- B1 is now Cherry Microphone and B2 is Stream Mic.
 
 ## [1.0.3] - 2026-12-13
 

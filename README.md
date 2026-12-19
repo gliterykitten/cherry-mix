@@ -41,8 +41,8 @@ Cherry doesn't add any buffering of its own, so your desktop audio reaches your 
  Microphone ─┐                          ┌─ A1 Headphones    (what you hear)
  Line in ────┤   voice chain per strip  │  A2 / A3           (more outputs)
              ├──► fader · mute · solo ──┤
- Desktop ────┤   route to any bus       │  B1 Stream Mic     ─► OBS
- Music ──────┤                          │  B2 Microphone     ─► every app (default)
+ Desktop ────┤   route to any bus       │  B1 Microphone     ─► every app (default)
+ Music ──────┤                          │  B2 Stream Mic     ─► OBS
  Voice Chat ─┘                          └─ B3 Stream Desktop ─► OBS desktop audio
  (virtual inputs:                           (virtual microphones)
   apps play into these)
@@ -204,7 +204,7 @@ The background engine uses whatever you set up in the window. Only one of them c
 ## Features
 
 - **One window**: a sidebar with four groups (General, Audio, Mixer, Application) and 19 pages, searchable with Ctrl+F.
-- **Virtual inputs** (`Cherry Desktop`, `Music`, `Voice Chat`) and **virtual microphones** (`Stream Mic`, `Microphone`, `Stream Desktop`).
+- **Virtual inputs** (`Cherry Desktop`, `Music`, `Voice Chat`) and **virtual microphones** (`Microphone`, `Stream Mic`, `Stream Desktop`).
 - **Cherry Microphone is your default input**: every app uses your processed voice without picking a device. The choice is kept across reboots, and apps go back to your real mic while Cherry isn't running. Turn it off under **Audio → Audio Devices**.
 - **Lives in the tray**: closing the window hides it and the audio keeps running. The tray menu has Show, Hide, Start with System and Quit.
 - **Mixer**: per-channel volume, balance, mute, solo, mono, and routing to any output; meters with peak hold.

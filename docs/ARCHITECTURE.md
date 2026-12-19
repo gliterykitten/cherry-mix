@@ -25,8 +25,8 @@
  app ─► [bunnymix.vin2  Audio/Sink] ─monitor─┤
  mic ─► (alsa source) ───────capture────────┤      ┌─► alsa sink (A1)
                                              ▼      │
-                              [bunnymix.engine  pw_filter]──► [bunnymix.vmic1 Audio/Source/Virtual] ─► OBS
-                               in_hw1_FL/FR …      out_A1…    [bunnymix.vmic2 …]                    ─► Discord
+                              [bunnymix.engine  pw_filter]──► [bunnymix.vmic1 Audio/Source/Virtual] ─► every app
+                               in_hw1_FL/FR …      out_A1…    [bunnymix.vmic2 …]                    ─► OBS
                                in_v1_FL/FR …       out_B1…
 ```
 
@@ -65,7 +65,7 @@ Clock drift between different hardware devices is handled by PipeWire's adaptive
 
 ### Decision: Cherry Microphone becomes the default input through WirePlumber
 
-Cherry Microphone is the B2 virtual mic (`bunnymix.vmic2`), which carries the processed voice. When the engine sees the session manager's "default" metadata, it writes `default.configured.audio.source` once, the same key `wpctl set-default` writes. WirePlumber saves that choice in its state file and picks the device whenever it exists, so the default survives reboots and PipeWire restarts, and apps fall back to a real mic while Cherry is not running. Cherry does not fight a choice made later in the system's sound settings; it claims the default again when it starts, or when WirePlumber restarts. Turning the setting off hands the default back to the last real mic. The Microphone strip follows "System default" through `pickDefaultDevice()`, which never picks a Cherry node, so Cherry never records itself.
+Cherry Microphone is the B1 virtual mic (`bunnymix.vmic1`), which carries the processed voice. When the engine sees the session manager's "default" metadata, it writes `default.configured.audio.source` once, the same key `wpctl set-default` writes. WirePlumber saves that choice in its state file and picks the device whenever it exists, so the default survives reboots and PipeWire restarts, and apps fall back to a real mic while Cherry is not running. Cherry does not fight a choice made later in the system's sound settings; it claims the default again when it starts, or when WirePlumber restarts. Turning the setting off hands the default back to the last real mic. The Microphone strip follows "System default" through `pickDefaultDevice()`, which never picks a Cherry node, so Cherry never records itself.
 
 When PipeWire goes away (the core connection fails with `EPIPE`) or one of Cherry's own devices is removed, the engine reports an error and the app starts it again: after 1 s, then up to 30 s between tries. Nothing polls; the engine's graph-changed callback drives it.
 

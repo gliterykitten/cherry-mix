@@ -261,10 +261,10 @@ def controls_work(app, sw, display):
     # WirePlumber keeps follows the switch.
     open_category(app, sw, display, "devices")
     click_control(app, sw, display, "defaultMic", "defaultMic", "false")
-    check(bool(wait_for(lambda: configured_source() != "bunnymix.vmic2", 4)),
+    check(bool(wait_for(lambda: configured_source() != "bunnymix.vmic1", 4)),
           f"switched off, Cherry Microphone is no longer the configured default input ({configured_source()})")
     click_control(app, sw, display, "defaultMic", "defaultMic", "<default>")
-    check(bool(wait_for(lambda: configured_source() == "bunnymix.vmic2", 4)),
+    check(bool(wait_for(lambda: configured_source() == "bunnymix.vmic1", 4)),
           f"switched on, it is the configured default input again ({configured_source()})")
 
 

@@ -3,7 +3,7 @@
 """End-to-end test of Cherry running in the background, on a Wayland desktop
 (sway, headless) with PipeWire + WirePlumber and a system tray:
 
-  1. Cherry Microphone (bunnymix.vmic2) exists and becomes the system's
+  1. Cherry Microphone (bunnymix.vmic1) exists and becomes the system's
      default input; WirePlumber saves that choice
   2. no feedback: Cherry's own Microphone channel still records the real mic,
      never a Cherry device
@@ -35,7 +35,7 @@ import time
 from pathlib import Path
 
 FAILS = []
-MIC = "bunnymix.vmic2"
+MIC = "bunnymix.vmic1"
 
 
 def check(cond, msg):
