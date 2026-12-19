@@ -15,7 +15,7 @@ Page {
     Card {
         width: page.innerWidth
         title: "Input"; subtitle: "What “" + (page.s.label || "") + "” listens to"
-        icon: "qrc:/assets/icons/mic.svg"
+        icon: Theme.icon("mic")
         SettingRow {
             title: "Device"; description: "Your microphone or headset. “System default” follows your desktop's choice."
             Select { width: Math.min(320, page.innerWidth * 0.45); height: 28
@@ -25,17 +25,17 @@ Page {
         }
         Column {
             width: parent.width; spacing: 6
-            Text { text: "Incoming level"; color: Theme.textDim; font.family: Theme.font; font.pixelSize: Theme.fsSmall; font.weight: Font.DemiBold }
+            Text { text: "Incoming level"; color: Theme.textDim; font.family: Theme.labelFont; font.pixelSize: Theme.fsSmall; font.weight: Theme.wStrong }
             HMeter { width: parent.width; height: 8
                      value: { page.tickRef; return bm.stripMeter(page.si, 2) } peak: { page.tickRef; return bm.stripPeak(page.si, 2) } }
             Text { width: parent.width; wrapMode: Text.WordWrap
                    text: "Speak at your normal volume: the level should sit in the pink part and never reach the end. If it does, lower the microphone's gain in your system settings."
-                   color: Theme.textDim; font.family: Theme.font; font.pixelSize: Theme.fsSmall }
+                   color: Theme.textDim; font.family: Theme.labelFont; font.weight: Theme.wLabel; font.pixelSize: Theme.fsSmall }
         }
         Item {
             width: parent.width; height: 34
-            Text { id: gl; text: "Volume"; width: 64; color: Theme.textDim; font.family: Theme.font; font.pixelSize: Theme.fsSmall
-                   font.weight: Font.DemiBold; anchors.verticalCenter: parent.verticalCenter }
+            Text { id: gl; text: "Volume"; width: Math.max(64, Math.round(Theme.fsSmall * 4.6) + 6); color: Theme.textDim; font.family: Theme.labelFont; font.pixelSize: Theme.fsSmall
+                   font.weight: Theme.wStrong; anchors.verticalCenter: parent.verticalCenter }
             HSlider { anchors.left: gl.right; anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter
                       name: "Microphone page volume"
                       value: page.s.fader; dimmed: page.s.mute; valueText: Theme.gain(page.s.gainDb)
@@ -55,7 +55,7 @@ Page {
     Card {
         width: page.innerWidth
         title: "Live microphone bar"; subtitle: "Real samples from your microphone, nothing simulated"
-        icon: "qrc:/assets/icons/wave.svg"
+        icon: Theme.icon("wave")
         SettingRow {
             title: "Show the bar"; description: "Along the bottom of the main window. Turned off, Cherry also stops analysing the samples for it."
             Switch { checked: bm.prefs.micBar; onToggled: (v) => bm.setPref("micBar", v) }
@@ -76,7 +76,7 @@ Page {
         Text {
             width: parent.width; wrapMode: Text.WordWrap
             text: "The bar reads a copy of the samples the engine already has, so it adds no delay to your audio, and it stops redrawing when the room is quiet (below about −56 dBFS)."
-            color: Theme.textDim; font.family: Theme.font; font.pixelSize: Theme.fsSmall
+            color: Theme.textDim; font.family: Theme.labelFont; font.weight: Theme.wLabel; font.pixelSize: Theme.fsSmall
         }
     }
 }

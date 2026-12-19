@@ -12,6 +12,7 @@
 // window is hidden the meter timer stops entirely.
 #pragma once
 
+#include <QDir>
 #include <QObject>
 #include <map>
 #include <QStringList>
@@ -77,6 +78,7 @@ class Controller : public QObject {
   // a set of allowed values (prefSpecs() in controller.cpp); setPref() rejects
   // anything else. Booleans and numbers come back typed.
   Q_PROPERTY(QVariantMap prefs READ prefs NOTIFY prefsChanged)
+  Q_PROPERTY(QString homeDir READ homeDir CONSTANT)   // for "~/" in typed paths
   // Launch at login: a desktop entry in ~/.config/autostart (XDG autostart).
   Q_PROPERTY(bool autostart READ autostart WRITE setAutostart NOTIFY autostartChanged)
   // Running from an AppImage ($APPIMAGE), and whether Cherry has put itself
@@ -155,6 +157,7 @@ class Controller : public QObject {
   void setSettingsActive(bool v);
 
   QVariantMap prefs() const;
+  static QString homeDir() { return QDir::homePath(); }
   /// Typed value of one preference (its default when unset).
   QVariant pref(const QString& key) const;
   Q_INVOKABLE bool setPref(const QString& key, const QVariant& value);
@@ -258,6 +261,7 @@ class Controller : public QObject {
   Q_INVOKABLE void deleteProfile(const QString& name);
   Q_INVOKABLE void resetToDefaults();
   Q_INVOKABLE void restartEngine();
+  Q_INVOKABLE void say(const QString& t) { showToast(t); }   // a message from QML (Customize)
 
  signals:
   void statusChanged();

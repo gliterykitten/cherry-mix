@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 cmake_minimum_required(VERSION 3.21)
-project(bunnymix VERSION 1.1.0 LANGUAGES C CXX)
+project(bunnymix VERSION 1.2.0 LANGUAGES C CXX)
 # Shown in the app next to the version number; empty for a stable release.
 set(BM_RELEASE_LABEL "" CACHE STRING "Pre-release label shown after the version (empty for a stable release)")
 if(BM_RELEASE_LABEL)
@@ -73,6 +73,9 @@ install(TARGETS bunnymix-engine bunnymix-offline bunnymix-latency RUNTIME DESTIN
 # ---- GUI ------------------------------------------------------------------------
 if(BM_BUILD_GUI)
   find_package(Qt6 6.4 REQUIRED COMPONENTS Core Gui Qml Quick DBus)
+  if(BM_BUILD_TESTS)
+    find_package(Qt6 6.4 REQUIRED COMPONENTS Test)
+  endif()
   qt_standard_project_setup()
   # All dependencies live in system library paths; no RPATH in installed binaries.
   set(CMAKE_SKIP_INSTALL_RPATH ON)
@@ -85,6 +88,8 @@ if(BM_BUILD_GUI)
     src/app/mic_visualizer.h
     src/app/tray.cpp
     src/app/tray.h
+    src/app/theme_store.cpp
+    src/app/theme_store.h
     resources.qrc)
   target_link_libraries(bunnymix PRIVATE bm_engine Qt6::Core Qt6::Gui Qt6::Qml Qt6::Quick Qt6::DBus)
   target_compile_options(bunnymix PRIVATE ${BM_WARNINGS})
@@ -132,5 +137,11 @@ if(BM_BUILD_TESTS)
     target_link_libraries(test_controller PRIVATE bm_engine Qt6::Core Qt6::Gui Qt6::Qml)
     target_compile_definitions(test_controller PRIVATE BM_VERSION="${BM_DISPLAY_VERSION}")
     add_test(NAME controller COMMAND test_controller)
+
+    add_executable(test_theme tests/test_theme.cpp src/app/theme_store.cpp src/app/theme_store.h)
+    target_include_directories(test_theme PRIVATE tests src)
+    target_link_libraries(test_theme PRIVATE bm_core Qt6::Core Qt6::Gui Qt6::Qml Qt6::DBus Qt6::Test)
+    target_compile_definitions(test_theme PRIVATE BM_SOURCE_DIR="${CMAKE_SOURCE_DIR}")
+    add_test(NAME theme COMMAND test_theme)
   endif()
 endif()

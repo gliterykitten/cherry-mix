@@ -40,7 +40,7 @@ Rectangle {
             Text {
                 anchors.verticalCenter: parent.verticalCenter
                 text: "Cherry"; color: Theme.plum
-                font.family: Theme.display; font.pixelSize: Theme.fsHero; font.weight: Font.DemiBold; font.letterSpacing: 0.2
+                font.family: Theme.display; font.pixelSize: Theme.fsHero; font.weight: Theme.wHeading; font.letterSpacing: 0.2
             }
         }
         Text {
@@ -48,7 +48,7 @@ Rectangle {
             text: bm.engineState === "error" ? "Cherry couldn't reach PipeWire"
                   : bm.engineState === "busy" ? "Cherry is already running" : "Warming up the engine…"
             color: Theme.plum
-            font.family: Theme.display; font.pixelSize: Theme.fsPage; font.weight: Font.DemiBold
+            font.family: Theme.display; font.pixelSize: Theme.fsPage; font.weight: Theme.wHeading
             font.letterSpacing: 0.3
         }
         Text {
@@ -58,7 +58,7 @@ Rectangle {
                   : bm.engineState === "busy" ? "Another Cherry (maybe the bunnymix-engine background service) owns the virtual devices. Stop it with “systemctl --user stop bunnymix-engine” and reopen."
                   : "Creating virtual devices and connecting your mic"
             color: Theme.textSoft
-            font.family: Theme.font; font.pixelSize: Theme.fs + 1
+            font.family: Theme.font; font.weight: Theme.wBody; font.pixelSize: Theme.fs + 1
         }
         Row {   // three dots while starting (stops as soon as the engine runs)
             visible: !w.problem
@@ -84,7 +84,7 @@ Rectangle {
         IconButton {
             visible: bm.engineState === "error"
             anchors.horizontalCenter: parent.horizontalCenter
-            icon: "qrc:/assets/icons/refresh.svg"; text: "Try again"
+            icon: Theme.icon("refresh"); text: "Try again"
             onClicked: bm.restartEngine()
         }
     }
@@ -93,6 +93,6 @@ Rectangle {
         anchors.bottom: parent.bottom; anchors.bottomMargin: 18
         text: "Cherry " + bm.version
         color: Theme.textFaint
-        font.family: Theme.font; font.pixelSize: Theme.fsTiny
+        font.family: Theme.labelFont; font.weight: Theme.wLabel; font.pixelSize: Theme.fsTiny
     }
 }

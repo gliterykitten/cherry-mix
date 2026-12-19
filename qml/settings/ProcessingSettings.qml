@@ -21,7 +21,7 @@ Page {
     Card {
         width: page.innerWidth
         title: "Audio engine"; subtitle: "One PipeWire node does all the mixing in a single cycle"
-        icon: "qrc:/assets/icons/power.svg"
+        icon: Theme.icon("power")
         SettingRow {
             title: "Buffer size"
             description: "Smaller is quicker to hear, larger uses less CPU. Changing it restarts the engine (a short gap in the sound)."
@@ -37,9 +37,9 @@ Page {
             property string k
             property string v
             width: parent ? parent.width : 200; height: 30
-            Text { text: parent.k; color: Theme.textDim; font.family: Theme.font; font.pixelSize: Theme.fsSmall; anchors.verticalCenter: parent.verticalCenter }
-            Text { anchors.right: parent.right; text: parent.v; color: Theme.text; font.family: Theme.font; font.pixelSize: Theme.fsSmall + 1
-                   font.weight: Font.DemiBold; anchors.verticalCenter: parent.verticalCenter }
+            Text { text: parent.k; color: Theme.textDim; font.family: Theme.labelFont; font.weight: Theme.wLabel; font.pixelSize: Theme.fsSmall; anchors.verticalCenter: parent.verticalCenter }
+            Text { anchors.right: parent.right; text: parent.v; color: Theme.text; font.family: Theme.labelFont; font.pixelSize: Theme.fsSmall + 1
+                   font.weight: Theme.wStrong; anchors.verticalCenter: parent.verticalCenter }
             Rectangle { anchors.bottom: parent.bottom; width: parent.width; height: 1; color: Theme.lineSoft }
         }
         Grid {
@@ -57,8 +57,8 @@ Page {
         SettingRow {
             divider: false
             title: "Restart the engine"; description: "Recreates Cherry's virtual devices, e.g. after renaming them. Apps reconnect by themselves."
-            IconButton { enabled: !bm.anotherInstance; opacity: enabled ? 1 : 0.5
-                         icon: "qrc:/assets/icons/refresh.svg"; text: "Restart engine"; onClicked: bm.restartEngine() }
+            IconButton { enabled: !bm.anotherInstance; opacity: enabled ? 1 : Theme.disabledOpacity
+                         icon: Theme.icon("refresh"); text: "Restart engine"; onClicked: bm.restartEngine() }
         }
     }
 }

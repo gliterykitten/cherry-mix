@@ -17,7 +17,7 @@ Page {
 
     Card {
         width: page.innerWidth
-        title: "Startup"; icon: "qrc:/assets/icons/power.svg"
+        title: "Startup"; icon: Theme.icon("power")
         SettingRow {
             title: "Launch at login"
             description: "Starts Cherry in the tray when you log in, so Cherry Microphone and your other virtual devices are always there."
@@ -29,7 +29,7 @@ Page {
             description: bm.menuEntry ? "Cherry is in your app launcher. Keep the AppImage where it is, or open it once after moving it."
                                       : "Add Cherry to your app launcher, with its icon, so it opens without a terminal."
             IconButton { readonly property string testId: "menuEntry"
-                         icon: bm.menuEntry ? "qrc:/assets/icons/trash.svg" : "qrc:/assets/icons/plus.svg"
+                         icon: bm.menuEntry ? Theme.icon("trash") : Theme.icon("plus")
                          text: bm.menuEntry ? "Remove" : "Add to app menu"
                          onClicked: bm.setMenuEntry(!bm.menuEntry) }
         }
@@ -44,16 +44,16 @@ Page {
     Card {
         width: page.innerWidth
         title: "Profiles"; subtitle: "Save and switch complete mixer setups. App settings stay as they are."
-        icon: "qrc:/assets/icons/save.svg"
+        icon: Theme.icon("save")
         Repeater {
             model: bm.profiles
             Rectangle {
                 required property string modelData
-                width: parent.width; height: 32; radius: 9
+                width: parent.width; height: 32; radius: Theme.r(9)
                 color: modelData === bm.currentProfile ? Theme.baby : (pma.containsMouse ? Theme.panelHi : Theme.alpha(Theme.panelHi, 0))
                 border.color: Theme.lineSoft
                 Text { x: 12; anchors.verticalCenter: parent.verticalCenter; text: modelData; color: Theme.text
-                       font.family: Theme.font; font.pixelSize: Theme.fs; font.weight: modelData === bm.currentProfile ? Font.DemiBold : Font.Normal }
+                       font.family: Theme.font; font.pixelSize: Theme.fs; font.weight: modelData === bm.currentProfile ? Theme.wStrong : Theme.wBody }
                 MouseArea { id: pma; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
                             onClicked: bm.loadProfile(modelData) }
                 Row {
@@ -61,23 +61,23 @@ Page {
                     spacing: 6
                     Tag { visible: modelData === bm.currentProfile; text: "In use"; tint: Theme.pink; textColor: Theme.roseText
                           anchors.verticalCenter: parent.verticalCenter }
-                    IconButton { width: 28; height: 28; iconSize: 13; icon: "qrc:/assets/icons/trash.svg"; tip: "Delete"
+                    IconButton { width: 28; height: 28; iconSize: 13; icon: Theme.icon("trash"); tip: "Delete"
                                  onClicked: bm.deleteProfile(modelData) }
                 }
             }
         }
         Text { visible: bm.profiles.length === 0; text: "No profiles yet. Save your first one below."
-               color: Theme.textDim; font.family: Theme.font; font.pixelSize: Theme.fsSmall }
+               color: Theme.textDim; font.family: Theme.labelFont; font.weight: Theme.wLabel; font.pixelSize: Theme.fsSmall }
         Row {
             spacing: 8
             Rectangle {
-                width: 240; height: 28; radius: 9
+                width: 240; height: 28; radius: Theme.r(9)
                 color: Theme.panel; border.color: nameIn.activeFocus ? Theme.hot : Theme.line
                 TextInput {
                     id: nameIn
                     anchors.fill: parent; anchors.leftMargin: 12; anchors.rightMargin: 10
                     verticalAlignment: TextInput.AlignVCenter
-                    color: Theme.text; font.family: Theme.font; font.pixelSize: Theme.fs
+                    color: Theme.text; font.family: Theme.font; font.weight: Theme.wBody; font.pixelSize: Theme.fs
                     clip: true; selectByMouse: true; maximumLength: 40
                     selectionColor: Theme.pink; selectedTextColor: Theme.text
                     text: bm.currentProfile
@@ -86,14 +86,14 @@ Page {
                            font: nameIn.font; anchors.verticalCenter: parent.verticalCenter }
                 }
             }
-            IconButton { text: "Save"; icon: "qrc:/assets/icons/save.svg"; primary: true; enabled: nameIn.text.length > 0
+            IconButton { text: "Save"; icon: Theme.icon("save"); primary: true; enabled: nameIn.text.length > 0
                          opacity: enabled ? 1 : 0.5; onClicked: bm.saveProfile(nameIn.text) }
         }
     }
 
     Card {
         width: page.innerWidth
-        title: "Start over"; icon: "qrc:/assets/icons/refresh.svg"
+        title: "Start over"; icon: Theme.icon("refresh")
         SettingRow {
             title: "Reset the mix"
             description: "Every channel, output, route and voice effect goes back to the default setup. Saved profiles are kept."
@@ -107,7 +107,7 @@ Page {
         SettingRow {
             divider: false
             title: "Restore app settings"
-            description: "Theme, appearance, sliders, notifications and performance go back to their defaults. Your mix is not touched."
+            description: "Sliders, notifications and performance go back to their defaults. Your mix and your look are not touched (Customize has its own Restore defaults)."
             IconButton {
                 text: page.confirmPrefs ? "Click again to restore" : "Restore defaults"
                 active: page.confirmPrefs

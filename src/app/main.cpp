@@ -21,6 +21,8 @@
 
 #include "controller.h"
 #include "mic_visualizer.h"
+#include "icon_provider.h"
+#include "theme_store.h"
 #include "tray.h"
 #include "core/instance_lock.h"
 
@@ -180,7 +182,7 @@ int main(int argc, char** argv) {
   QCommandLineOption delay("delay", "Screenshot delay in ms (default 2500).", "ms", "2500");
   QCommandLineOption size("size", "Window size WxH.", "size");
   QCommandLineOption page("page",
-                          "Open a page: welcome | overview | general | appearance | theme | devices | microphone | "
+                          "Open a page: welcome | overview | general | typography | colors | themes | backgrounds | appearance | layout | visual-effects | presets | devices | microphone | "
                           "processing | noise | equalizer | effects | mixer | channels | outputs | routing | sliders | "
                           "performance | notifications | about, or a group: audio | application.",
                           "page");
@@ -260,7 +262,12 @@ int main(int argc, char** argv) {
   const bool keepGeometry = cli.isSet(size) || cli.isSet(shot);
 
   qmlRegisterType<MicVisualizer>("BunnyMix", 1, 0, "MicVisualizer");
+  // The look: design tokens, saved themes and the Customization pages' preview.
+  ThemeStore studio;
+  studio.init(controller.prefs());
+  qmlRegisterSingletonInstance("BunnyMix", 1, 0, "Studio", &studio);
   QQmlApplicationEngine engine;
+  engine.addImageProvider(QStringLiteral("icon"), new IconProvider);
   engine.rootContext()->setContextProperty("bm", &controller);
   engine.rootContext()->setContextProperty("startPage", start);
   engine.rootContext()->setContextProperty("keepGeometry", keepGeometry);

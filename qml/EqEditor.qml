@@ -18,7 +18,7 @@ Item {
     function yOf(db) { return height / 2 - db / maxDb * (height / 2 - 6) }
     function dbOf(y) { return Math.max(-maxDb, Math.min(maxDb, (height / 2 - y) / (height / 2 - 6) * maxDb)) }
 
-    Rectangle { anchors.fill: parent; radius: 10; color: Theme.alpha(Theme.well, 0.55) }
+    Rectangle { anchors.fill: parent; radius: Theme.r(10); color: Theme.alpha(Theme.well, 0.55) }
 
     Canvas {
         id: cv
@@ -63,12 +63,12 @@ Item {
             x: eq.xOf(band.freq) - 8
             y: eq.yOf(band.gainDb) - 8
             color: index === 0 || index === 4 ? Theme.lilac : Theme.hot
-            border.color: "#ffffff"; border.width: drag.containsMouse || drag.pressed ? 3 : 2
+            border.color: Theme.thumb; border.width: drag.containsMouse || drag.pressed ? 3 : 2
             scale: drag.containsMouse || drag.pressed ? 1.15 : 1
             Behavior on scale { NumberAnimation { duration: Theme.fast } }
             opacity: eq.active ? 1 : 0.5
-            Text { anchors.centerIn: parent; text: node.index + 1; color: "#ffffff"
-                   font.family: Theme.font; font.pixelSize: Theme.fsMicro; font.weight: Font.Bold }
+            Text { anchors.centerIn: parent; text: node.index + 1; color: Theme.onStrong
+                   font.family: Theme.labelFont; font.pixelSize: Theme.fsMicro; font.weight: Theme.wHeading }
             MouseArea {
                 id: drag
                 anchors.fill: parent; anchors.margins: -6
@@ -90,9 +90,9 @@ Item {
                 visible: drag.containsMouse || drag.pressed
                 anchors.bottom: parent.top; anchors.bottomMargin: 6
                 anchors.horizontalCenter: parent.horizontalCenter
-                width: tip.implicitWidth + 12; height: tip.implicitHeight + 6; radius: 6
+                width: tip.implicitWidth + 12; height: tip.implicitHeight + 6; radius: Theme.r(6)
                 color: Theme.alpha(Theme.text, 0.94)
-                Text { id: tip; anchors.centerIn: parent; color: "#ffffff"; font.family: Theme.font; font.pixelSize: Theme.fsTiny
+                Text { id: tip; anchors.centerIn: parent; color: Theme.onStrong; font.family: Theme.labelFont; font.weight: Theme.wLabel; font.pixelSize: Theme.fsTiny
                        text: Theme.hz(node.band.freq) + "  " + (node.band.gainDb > 0 ? "+" : "") + node.band.gainDb.toFixed(1) + " dB  Q " + node.band.q.toFixed(2) }
             }
         }
@@ -105,7 +105,7 @@ Item {
             y: eq.height - 14
             text: modelData.t
             color: Theme.textDim
-            font.family: Theme.font; font.pixelSize: Theme.fsMicro
+            font.family: Theme.labelFont; font.weight: Theme.wLabel; font.pixelSize: Theme.fsMicro
         }
     }
 }

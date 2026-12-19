@@ -1,0 +1,47 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Customize > Effects: see-through window and cards, decorations, the
+// colour wash and animations.
+import QtQuick
+import BunnyMix 1.0
+import "../controls"
+import "../studio"
+import ".."
+
+Page {
+    id: page
+
+    Card {
+        width: page.innerWidth
+        title: "See-through"; icon: Theme.icon("drop")
+        TokenSlider {
+            key: "windowOpacity"; title: "Window opacity"; unit: " %"
+            description: "Below 100 % a compositor that supports it (KDE Plasma, Hyprland) can blur your desktop behind Cherry."
+        }
+        TokenSlider {
+            key: "panelOpacity"; title: "Card opacity"; unit: " %"; divider: false
+            description: "Lets the background show through the cards. Cherry warns you if text gets hard to read."
+        }
+    }
+
+    Card {
+        width: page.innerWidth
+        title: "Decorations"; icon: Theme.icon("cherry-line")
+        TokenSwitch { key: "decorations"; title: "Cherry decorations"
+                      description: "Small hand-drawn cherries, branches and leaves beside titles and on the home page." }
+        TokenSwitch { key: "wash"; title: "Colour glow"; divider: false
+                      description: "A soft glow of the primary colour in the top corner of the window." }
+    }
+
+    Card {
+        width: page.innerWidth
+        title: "Motion"; icon: Theme.icon("sparkle")
+        TokenChoice {
+            key: "motion"; title: "Animations"; divider: false
+            labels: ({ full: "Full", reduced: "Reduced", off: "Off" })
+            description: Studio.look.motion === "off" ? "Everything changes instantly."
+                       : Studio.look.motion === "reduced" ? "Transitions are quicker and shorter."
+                       : "Gentle fades and slides when things change. Nothing moves while you are not doing anything."
+        }
+    }
+    Preview { width: page.innerWidth }
+}

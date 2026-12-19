@@ -38,7 +38,7 @@ Item {
         id: dial
         width: knob.size; height: knob.size
         anchors.horizontalCenter: parent.horizontalCenter
-        opacity: knob.enabledLook ? 1 : 0.5
+        opacity: knob.enabledLook ? 1 : Theme.disabledOpacity
 
         Canvas {
             id: arc
@@ -65,12 +65,12 @@ Item {
         Rectangle {   // cap
             anchors.centerIn: parent
             width: knob.size - 16; height: width; radius: width / 2
-            color: knob.hot ? Theme.panelHi : "#ffffff"
+            color: knob.hot ? Theme.panelHi : Theme.thumb
             border.color: knob.hot ? Theme.alpha(knob.accent, 0.8) : Theme.line
             SoftShadow { radius: parent.radius; lift: 2; strength: 1.2 }
             Rectangle {   // pointer
                 width: 3; height: parent.height / 2 - 6; radius: 1.5
-                color: Theme.text
+                color: Theme.onAccent
                 x: parent.width / 2 - 1.5; y: 4
                 transformOrigin: Item.Bottom
                 rotation: -135 + 270 * knob.norm
@@ -103,7 +103,7 @@ Item {
         anchors.horizontalCenter: parent.horizontalCenter
         text: knob.hot ? knob.format(knob.value) : knob.label
         color: knob.hot ? Theme.text : Theme.textSoft
-        font.family: Theme.font; font.pixelSize: Theme.fsTiny; font.weight: knob.hot ? Font.DemiBold : Font.Medium
+        font.family: Theme.labelFont; font.pixelSize: Theme.fsTiny; font.weight: knob.hot ? Theme.wStrong : Theme.wMedium
     }
     Text {
         anchors.top: readout.bottom; anchors.topMargin: 1
@@ -111,6 +111,6 @@ Item {
         visible: !knob.hot
         text: knob.format(knob.value)
         color: Theme.textDim
-        font.family: Theme.font; font.pixelSize: Theme.fsMicro
+        font.family: Theme.labelFont; font.weight: Theme.wLabel; font.pixelSize: Theme.fsMicro
     }
 }

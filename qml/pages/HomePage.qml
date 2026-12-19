@@ -30,13 +30,13 @@ Page {
             x: 24; anchors.verticalCenter: parent.verticalCenter
             width: parent.width - (art.visible ? art.width : 0) - 60
             spacing: 6
-            Text { text: home.greeting + "!"; color: Theme.plum; font.family: Theme.display; font.pixelSize: Theme.fsHero; font.weight: Font.DemiBold }
+            Text { text: home.greeting + "!"; color: Theme.plum; font.family: Theme.display; font.pixelSize: Theme.fsHero; font.weight: Theme.wHeading }
             Text {
                 width: parent.width; wrapMode: Text.WordWrap
                 text: bm.engineState === "running" ? "Your studio is ready. Talk and watch the bar below: it listens to your microphone live."
                       : bm.engineState === "busy" ? "The background Cherry service owns your devices right now."
                       : "Getting your studio ready…"
-                color: Theme.textSoft; font.family: Theme.font; font.pixelSize: Theme.fs
+                color: Theme.textSoft; font.family: Theme.font; font.weight: Theme.wBody; font.pixelSize: Theme.fs
             }
             Row {
                 spacing: 6
@@ -50,8 +50,8 @@ Page {
             Row {
                 spacing: 8
                 topPadding: 4
-                IconButton { primary: true; icon: "qrc:/assets/icons/mic.svg"; text: "Tune my microphone"; onClicked: home.navigate("mic") }
-                IconButton { icon: "qrc:/assets/icons/route.svg"; text: "Route my apps"; onClicked: home.navigate("routing") }
+                IconButton { primary: true; icon: Theme.icon("mic"); text: "Tune my microphone"; onClicked: home.navigate("mic") }
+                IconButton { icon: Theme.icon("route"); text: "Route my apps"; onClicked: home.navigate("routing") }
             }
         }
         Image {   // a cherry branch, drawn in ink and watercolour (Settings > Appearance > Decorations)
@@ -76,18 +76,18 @@ Page {
         Card {
             width: home.colWidth(grid.n)
             title: "Your microphone"; subtitle: home.mic.label || ""
-            icon: "qrc:/assets/icons/mic.svg"
+            icon: Theme.icon("mic")
             Text {
                 width: parent.width; elide: Text.ElideRight
                 text: { const t = home.mic.target || ""; const l = bm.inputDevices
                         for (let i = 0; i < l.length; ++i) if (l[i].name === t) return l[i].label
                         return t.length ? t + " (not connected)" : "No microphone chosen" }
-                color: Theme.text; font.family: Theme.font; font.pixelSize: Theme.fs; font.weight: Font.DemiBold
+                color: Theme.text; font.family: Theme.font; font.pixelSize: Theme.fs; font.weight: Theme.wStrong
             }
             HMeter { width: parent.width; height: 8; value: { home.tickRef; return bm.stripMeter(home.micStrip, 2) }
                      peak: { home.tickRef; return bm.stripPeak(home.micStrip, 2) } }
             Text { text: (home.mic.activeModules || 0) + " voice effects on" + (home.mic.denoiseOn ? " · AI Denoise on" : "")
-                   color: Theme.textDim; font.family: Theme.font; font.pixelSize: Theme.fsSmall }
+                   color: Theme.textDim; font.family: Theme.labelFont; font.weight: Theme.wLabel; font.pixelSize: Theme.fsSmall }
             Flow {
                 width: parent.width; spacing: 6
                 Repeater {
@@ -103,7 +103,7 @@ Page {
             width: home.colWidth(grid.n)
             title: "Your virtual mics"; subtitle: "Pick these as the microphone in Discord or OBS"
             decor: Theme.decorations ? "qrc:/assets/deco/sprig.svg" : ""
-            icon: "qrc:/assets/icons/route.svg"; accent: Theme.lavender
+            icon: Theme.icon("route"); accent: Theme.lavender
             Repeater {
                 model: bm.bCount
                 Item {
@@ -115,7 +115,7 @@ Page {
                     Text { anchors.left: nm.right; anchors.leftMargin: 10; anchors.verticalCenter: parent.verticalCenter
                            anchors.verticalCenterOffset: -7
                            text: "Cherry " + b.label; color: Theme.text
-                           font.family: Theme.font; font.pixelSize: Theme.fs; font.weight: Font.DemiBold }
+                           font.family: Theme.font; font.pixelSize: Theme.fs; font.weight: Theme.wStrong }
                     HMeter { anchors.left: nm.right; anchors.leftMargin: 10; anchors.right: parent.right
                              anchors.verticalCenter: parent.verticalCenter; anchors.verticalCenterOffset: 10; height: 4
                              value: { home.tickRef; return bm.busMeter(bi, 0) } }
@@ -126,21 +126,21 @@ Page {
         Card {
             width: home.colWidth(grid.n)
             title: "Apps playing"; subtitle: "Send each one to its own channel"
-            icon: "qrc:/assets/icons/speaker.svg"
+            icon: Theme.icon("speaker")
             Repeater {
                 model: bm.playbackApps.slice(0, 4)
                 Item {
                     required property var modelData
                     width: parent.width; height: 34
-                    Rectangle { id: ini; width: 28; height: 28; radius: 9; color: Theme.baby; anchors.verticalCenter: parent.verticalCenter
+                    Rectangle { id: ini; width: 28; height: 28; radius: Theme.r(9); color: Theme.baby; anchors.verticalCenter: parent.verticalCenter
                                 Text { anchors.centerIn: parent; text: (modelData.name || "?").charAt(0).toUpperCase(); color: Theme.roseText
-                                       font.family: Theme.font; font.pixelSize: Theme.fsSmall; font.weight: Font.Bold } }
+                                       font.family: Theme.labelFont; font.pixelSize: Theme.fsSmall; font.weight: Theme.wHeading } }
                     Column {
                         anchors.left: ini.right; anchors.leftMargin: 10; anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter
                         Text { width: parent.width; elide: Text.ElideRight; text: modelData.name; color: Theme.text
-                               font.family: Theme.font; font.pixelSize: Theme.fsSmall + 1; font.weight: Font.DemiBold }
+                               font.family: Theme.labelFont; font.pixelSize: Theme.fsSmall + 1; font.weight: Theme.wStrong }
                         Text { width: parent.width; elide: Text.ElideRight; text: "→ " + (modelData.currentLabel || "not connected")
-                               color: Theme.textDim; font.family: Theme.font; font.pixelSize: Theme.fsTiny }
+                               color: Theme.textDim; font.family: Theme.labelFont; font.weight: Theme.wLabel; font.pixelSize: Theme.fsTiny }
                     }
                 }
             }
@@ -151,9 +151,9 @@ Page {
                         width: 34; height: 34; sourceSize: Qt.size(68, 68); rotation: -8; anchors.verticalCenter: parent.verticalCenter }
                 Text { width: 220; wrapMode: Text.WordWrap; anchors.verticalCenter: parent.verticalCenter
                        text: "Nothing is playing yet. Start some music and it hops in here."
-                       color: Theme.textDim; font.family: Theme.font; font.pixelSize: Theme.fsSmall }
+                       color: Theme.textDim; font.family: Theme.labelFont; font.weight: Theme.wLabel; font.pixelSize: Theme.fsSmall }
             }
-            IconButton { text: "Open Audio Routing"; icon: "qrc:/assets/icons/route.svg"; onClicked: home.navigate("routing") }
+            IconButton { text: "Open Audio Routing"; icon: Theme.icon("route"); onClicked: home.navigate("routing") }
         }
     }
 
@@ -161,7 +161,7 @@ Page {
     Card {
         width: home.innerWidth
         title: "Quick volumes"; subtitle: "Every channel at a glance. The Audio Mixer has all the details."
-        icon: "qrc:/assets/icons/sliders.svg"
+        icon: Theme.icon("sliders")
         headerRight: IconButton { text: "Open mixer"; onClicked: home.navigate("mixer") }
         Grid {
             id: qv
@@ -176,7 +176,7 @@ Page {
                     readonly property var s: { bm.revision; return bm.strip(index) }
                     width: (qv.width - (qv.n - 1) * 28) / qv.n; height: 32
                     Text { id: lb; width: 92; elide: Text.ElideRight; text: s.label; anchors.verticalCenter: parent.verticalCenter
-                           color: Theme.text; font.family: Theme.font; font.pixelSize: Theme.fsSmall + 1; font.weight: Font.DemiBold }
+                           color: Theme.text; font.family: Theme.labelFont; font.pixelSize: Theme.fsSmall + 1; font.weight: Theme.wStrong }
                     HSlider { anchors.left: lb.right; anchors.leftMargin: 8; anchors.right: mute.left; anchors.rightMargin: 10
                               anchors.verticalCenter: parent.verticalCenter
                               name: s.label + " volume (home)"

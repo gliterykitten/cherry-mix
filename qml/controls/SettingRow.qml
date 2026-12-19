@@ -13,7 +13,7 @@ Item {
     default property alias control: slot.data
     width: parent ? parent.width : 400
     implicitHeight: Math.max(34, txt.implicitHeight + 12, slot.childrenRect.height + 8)
-    opacity: enabledRow ? 1 : 0.5
+    opacity: enabledRow ? 1 : Theme.disabledOpacity
 
     Column {
         id: txt
@@ -21,9 +21,9 @@ Item {
         anchors.verticalCenter: parent.verticalCenter
         spacing: 1
         Text { width: parent.width; text: r.title; color: Theme.text; wrapMode: Text.WordWrap
-               font.family: Theme.font; font.pixelSize: Theme.fs; font.weight: Font.Medium }
+               font.family: Theme.font; font.pixelSize: Theme.fs; font.weight: Theme.wMedium }
         Text { visible: r.description.length > 0; width: parent.width; text: r.description; wrapMode: Text.WordWrap
-               color: Theme.textDim; font.family: Theme.font; font.pixelSize: Theme.fsSmall; lineHeight: 1.0 }
+               color: Theme.textDim; font.family: Theme.labelFont; font.weight: Theme.wLabel; font.pixelSize: Theme.fsSmall; lineHeight: 1.0 }
     }
     Item {
         id: slot

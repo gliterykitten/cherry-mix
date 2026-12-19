@@ -9,8 +9,8 @@ Rectangle {
     property color textColor: Theme.lilacText
     implicitWidth: t.implicitWidth + 16
     implicitHeight: 22
-    radius: 11
+    radius: Theme.r(11)
     color: Theme.alpha(tint, 0.4)
     Text { id: t; anchors.centerIn: parent; color: parent.textColor
-           font.family: Theme.font; font.pixelSize: Theme.fsTiny; font.weight: Font.DemiBold }
+           font.family: Theme.labelFont; font.pixelSize: Theme.fsTiny; font.weight: Theme.wStrong }
 }

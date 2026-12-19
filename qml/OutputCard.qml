@@ -26,10 +26,10 @@ Rectangle {
             width: parent.width; height: 28
             Rectangle {
                 id: tile
-                width: 28; height: 28; radius: 8
+                width: 28; height: 28; radius: Theme.r(8)
                 color: Theme.alpha(card.accent, 0.6)
                 Text { anchors.centerIn: parent; text: card.b.name; color: card.isA ? Theme.roseText : Theme.lilacText
-                       font.family: Theme.display; font.pixelSize: Theme.fs; font.weight: Font.DemiBold }
+                       font.family: Theme.display; font.pixelSize: Theme.fs; font.weight: Theme.wHeading }
             }
             Column {
                 anchors.left: tile.right; anchors.leftMargin: 9; anchors.right: pills.left; anchors.rightMargin: 8
@@ -37,7 +37,7 @@ Rectangle {
                 TextInput {
                     width: parent.width
                     text: card.b.label
-                    color: Theme.text; font.family: Theme.font; font.pixelSize: Theme.fs + 1; font.weight: Font.DemiBold
+                    color: Theme.text; font.family: Theme.font; font.pixelSize: Theme.fs + 1; font.weight: Theme.wStrong
                     clip: true; selectByMouse: true; maximumLength: 24
                     selectionColor: Theme.pink; selectedTextColor: Theme.text
                     onEditingFinished: bm.setBusLabel(card.bi, text)
@@ -46,7 +46,7 @@ Rectangle {
                     width: parent.width; elide: Text.ElideRight
                     text: card.isA ? "Output to a speaker or headset" : "Apps record from “Cherry " + card.b.label + "”"
                     color: card.isA ? Theme.roseText : Theme.lilacText
-                    font.family: Theme.font; font.pixelSize: Theme.fsTiny; font.weight: Font.DemiBold
+                    font.family: Theme.labelFont; font.pixelSize: Theme.fsTiny; font.weight: Theme.wStrong
                 }
             }
             Row {
@@ -79,8 +79,8 @@ Rectangle {
         }
         Item {
             width: parent.width; height: 28
-            Text { id: vl; text: "Volume"; width: 58; color: Theme.textDim; font.family: Theme.font; font.pixelSize: Theme.fsSmall
-                   font.weight: Font.DemiBold; anchors.verticalCenter: parent.verticalCenter }
+            Text { id: vl; text: "Volume"; width: Math.max(58, Math.round(Theme.fsSmall * 4.6)); color: Theme.textDim; font.family: Theme.labelFont; font.pixelSize: Theme.fsSmall
+                   font.weight: Theme.wStrong; anchors.verticalCenter: parent.verticalCenter }
             HSlider {
                 anchors.left: vl.right; anchors.right: parent.right
                 anchors.verticalCenter: parent.verticalCenter

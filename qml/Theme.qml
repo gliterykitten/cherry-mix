@@ -1,101 +1,125 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Cherry design tokens: one soft, light-pink family. A light pink window,
-// pink-white cards, pastel pink as the primary accent, a dusty berry pink as
-// the secondary (it marks virtual mics and app channels), rose for mute and
-// warnings, deep plum-berry for text. Every colour sits at hue 318-338
-// (pink); text keeps at least 5:1 contrast on the backgrounds, 11:1 for body
-// text. The "lavender"/"lilac" names are kept for the secondary role.
+// Cherry design tokens. Every colour, font, size and shape the pages use comes
+// from here, and every value here comes from the look in Studio (the theme
+// store, src/app/theme_store.cpp): change a token in Customize and the
+// window follows at once. `t` has one property per token, so a change only
+// re-evaluates what uses it. The names (pink, hot, lavender, lilac …) are
+// roles, not literal colours: in Cherry Dark or a theme of your own they can
+// be anything.
 pragma Singleton
 import QtQml
 import QtQuick
+import BunnyMix 1.0
 
 QtObject {
-    // ---- app settings (bound from Main.qml to bm.prefs)
-    property string variant: "blush"       // blush | sakura (paler) | rose (deeper)
-    property string motion: "full"         // full | reduced | off
-    property bool translucent: true
-    property bool decorations: true        // small pencil cherries and sprigs
-    property string sliderSize: "regular"  // slim | regular | bold
+    readonly property QtObject t: Studio.tokens
+
+    // ---- slider feel (Mixer > Slider Customization, saved at once)
     property bool sliderBubble: true
     property real wheelStep: 0.01          // per wheel notch or arrow key
     property int fineFactor: 5             // Shift makes drags this much finer
     property bool doubleClickReset: true
 
-    // Three light-pink palettes. Text colours are shared and keep their
-    // contrast on all of them (see docs/DESIGN.md).
-    readonly property var palettes: ({
-        blush: { bgTop: "#ffeef5", bg: "#fde2ed", panel: "#fff8fb", panelHi: "#fff0f6", raised: "#ffe5ef", well: "#fbe1ec",
-                 trackBg: "#f9d9e6", line: "#f1c3d6", lineSoft: "#f7d9e5", pink: "#ffbfd6", baby: "#ffe2ed", hot: "#ee82ad",
-                 lavender: "#ecc6dc" },
-        sakura: { bgTop: "#fff6f9", bg: "#fdeef3", panel: "#fffcfd", panelHi: "#fff5f8", raised: "#fdeef4", well: "#fcebf1",
-                  trackBg: "#f8e1ea", line: "#f2d0dd", lineSoft: "#f8e6ed", pink: "#fcc9da", baby: "#ffeaf1", hot: "#ec8fb2",
-                  lavender: "#f0d3e2" },
-        rose: { bgTop: "#fde3ee", bg: "#fad5e4", panel: "#fff4f8", panelHi: "#ffe9f1", raised: "#fddbe8", well: "#f8d6e4",
-                trackBg: "#f3c6d8", line: "#eab0c7", lineSoft: "#f2cadb", pink: "#fbaecb", baby: "#ffd9e7", hot: "#e5709f",
-                lavender: "#e6b3cf" }
-    })
-    readonly property var pal: palettes[variant] || palettes.blush
-
     // ---- surfaces
-    readonly property color bgTop: pal.bgTop      // window gradient, top: very soft pastel pink
-    readonly property color bg: pal.bg            // window gradient, bottom
-    readonly property color panel: pal.panel      // cards
-    readonly property color panelHi: pal.panelHi  // selected card, popups
-    readonly property color raised: pal.raised    // hover
-    readonly property color well: pal.well        // insets: meter troughs, fields
-    readonly property color trackBg: pal.trackBg  // slider tracks
-    readonly property color line: pal.line        // borders
-    readonly property color lineSoft: pal.lineSoft   // hairlines
-    readonly property color shadow: "#a0446f"     // used with low alpha only
+    readonly property color bgTop: t.bgTop        // window gradient, top
+    readonly property color bg: t.bg              // window gradient, bottom
+    readonly property color panel: t.panel        // cards
+    readonly property color panelHi: t.panelHi    // selected card, popups
+    readonly property color raised: t.raised      // hover
+    readonly property color pressed: t.pressed    // pressed, active
+    readonly property color well: t.well          // insets: meter troughs, fields
+    readonly property color trackBg: t.trackBg    // slider tracks
+    readonly property color line: t.line          // borders
+    readonly property color lineSoft: t.lineSoft  // hairlines
+    readonly property color focus: t.focus        // keyboard focus rings
+    readonly property color shadow: t.shadow      // used with low alpha only
 
     // ---- accents
-    readonly property color pink: pal.pink        // primary pastel pink (fills)
-    readonly property color baby: pal.baby        // palest pink (tints)
-    readonly property color hot: pal.hot          // stronger pink: arcs, meters, dots
-    readonly property color rose: "#cc3b72"       // mute, clipping, warnings
-    readonly property color roseText: "#a83a65"   // pink-family text on white
-    readonly property color lavender: pal.lavender   // secondary: dusty pink (fills)
-    readonly property color lilac: "#b2568a"      // secondary, strong: berry pink (arcs, on-states)
-    readonly property color lilacText: "#9c4872"  // lavender-family text on white
-    readonly property color plum: "#5c2347"       // headings, wordmark
-    readonly property color mint: "#ffd1e4"       // "ok" tint stays in the pink family
+    readonly property color pink: t.pink          // primary (fills)
+    readonly property color baby: t.baby          // palest primary (tints, selection)
+    readonly property color hot: t.hot            // accent: arcs, meters, dots
+    readonly property color rose: t.rose          // mute, clipping, warnings
+    readonly property color roseText: t.roseText  // accent-coloured text
+    readonly property color lavender: t.lavender  // secondary (fills)
+    readonly property color lilac: t.lilac        // secondary, strong (arcs, on-states)
+    readonly property color lilacText: t.lilacText
+    readonly property color plum: t.plum          // headings, wordmark
 
     // ---- text
-    readonly property color text: "#4b1f3e"
-    readonly property color textSoft: "#7a3f63"
-    readonly property color textDim: "#874c6e"
-    readonly property color textFaint: "#a86b90"
-    readonly property color onAccent: "#4b1f3e"   // text on pastel fills
-    readonly property color onStrong: "#ffffff"   // text on rose / lilac fills
+    readonly property color text: t.text
+    readonly property color textSoft: t.textSoft
+    readonly property color textDim: t.textDim
+    readonly property color textFaint: t.textFaint
+    readonly property color onAccent: t.onAccent  // text on primary fills
+    readonly property color onStrong: t.onStrong  // text on rose / lilac fills
+    readonly property color iconColor: t.icon     // line icons
+    // A line icon in the icon colour (see src/app/icon_provider.h).
+    function icon(name) { return "image://icon/" + name + "/" + iconColor.toString().substring(1, 7) }
 
-    // translucency for the window (a compositor may blur behind it)
-    readonly property real windowAlpha: translucent ? 0.97 : 1.0
+    // ---- controls and meters
+    readonly property color buttonBg: t.buttonBg
+    readonly property color buttonText: t.buttonText
+    readonly property color thumb: t.thumb        // switch knobs, knob caps, EQ points
+    readonly property color sliderFill: t.sliderFill
+    readonly property color meterLow: t.meterLow
+    readonly property color meterMid: t.meterMid
+    readonly property color meterHigh: t.meterHigh
+    readonly property color meterClip: t.meterClip
+    readonly property string buttonStyle: t.buttonStyle      // soft | filled | outline
+    readonly property bool sliderGradient: t.sliderStyle === "gradient"
+    readonly property bool meterGradient: t.meterStyle === "gradient"
+    readonly property real disabledOpacity: t.disabledOpacity / 100
 
-    // ---- type (px). One family, Rubik: slightly rounded, with a large
-    // x-height, so it stays readable at the small sizes a dense window needs.
-    // Labels are in sentence case, without letter-spaced capitals.
-    // Weights: Regular for text, Medium for labels and row titles, SemiBold for
-    // titles and the selected item.
-    readonly property string font: "Rubik"
-    readonly property string display: font
-    readonly property int fsHero: 21       // the greeting and the welcome screen
-    readonly property int fsPage: 18       // page titles
-    readonly property int fsTitle: 15      // section titles
-    readonly property int fsCard: 14       // card titles
-    readonly property int fs: 13           // body, row titles, buttons
-    readonly property int fsSmall: 12      // descriptions
-    readonly property int fsTiny: 12       // captions, small controls (as big as descriptions)
-    readonly property int fsMicro: 11      // the smallest labels
+    // ---- window
+    readonly property real windowAlpha: t.windowOpacity / 100
+    readonly property real panelAlpha: t.panelOpacity / 100
+    readonly property bool decorations: t.decorations        // small pencil cherries and sprigs
+    readonly property bool wash: t.wash                      // the soft colour glow at the top
+
+    // ---- type (px). Four roles, each with its own family and weight:
+    // body text, headings (card, section and page titles), buttons and
+    // controls, labels and descriptions. A family that isn't installed
+    // falls back to Rubik (Studio resolves it).
+    readonly property string font: t.bodyFamily
+    readonly property string display: t.headingFamily
+    readonly property string buttonFont: t.buttonFamily
+    readonly property string labelFont: t.labelFamily
+    readonly property int wBody: t.bodyWeight
+    readonly property int wMedium: Math.min(900, wBody + 100)    // row titles
+    readonly property int wStrong: Math.min(900, wBody + 200)    // values, the selected item
+    readonly property int wHeading: t.headingWeight
+    readonly property int wButton: t.buttonWeight
+    readonly property int wLabel: t.labelWeight
+    readonly property real headingScale: t.headingScale / 100
+    readonly property int fs: t.bodySize                              // body, row titles
+    readonly property int fsCard: Math.round((fs + 1) * headingScale)   // card titles
+    readonly property int fsTitle: Math.round((fs + 2) * headingScale)  // section titles
+    readonly property int fsPage: Math.round((fs + 5) * headingScale)   // page titles
+    readonly property int fsHero: Math.round((fs + 8) * headingScale)   // the greeting and the welcome screen
+    readonly property int fsButton: t.buttonSize                      // buttons, pills, segmented controls
+    readonly property int fsSmall: t.labelSize                        // descriptions
+    readonly property int fsTiny: t.labelSize                         // captions, small controls
+    readonly property int fsMicro: Math.max(9, t.labelSize - 1)       // the smallest labels
 
     // ---- shape & spacing
-    readonly property int radius: 12
-    readonly property int radiusSmall: 8
-    readonly property int gap: 10          // between cards
-    readonly property int pad: 12          // inside cards
-    readonly property int sidebarWidth: 204
+    readonly property int radius: t.radius
+    readonly property int radiusSmall: r(8)
+    function r(n) { return n * radius / 12 }      // a corner drawn as n px in the default look
+    readonly property int border: t.border
+    readonly property real shadowStrength: t.shadowStrength / 100
+    readonly property real density: t.density === "compact" ? 0.8 : (t.density === "comfortable" ? 1.25 : 1)
+    function sp(n) { return Math.round(n * density) }   // a space drawn as n px in the default look
+    readonly property int gap: sp(10)        // between cards
+    readonly property int pad: sp(12)        // inside cards
+    readonly property real controlScale: t.controlSize === "small" ? 0.86 : (t.controlSize === "large" ? 1.15 : 1)
+    function ctl(n) { return Math.round(n * controlScale) }   // a control height drawn as n px by default
+    readonly property int sidebarWidth: t.sidebarWidth
+    readonly property int contentMaxWidth: t.contentMaxWidth
+    readonly property int cardMinWidth: t.cardMinWidth
     readonly property int micBarHeight: 68
 
     // ---- motion (one-shot transitions only; nothing loops forever)
+    readonly property string motion: t.motion      // full | reduced | off
     // Scroll latching: while a page is being wheel-scrolled, a slider or knob
     // that slides under the still pointer must not catch the next notch and
     // change a volume by accident. SmoothWheel sets this; wheel-driven
@@ -106,7 +130,7 @@ QtObject {
     readonly property int fast: Math.round(120 * motionScale)
     readonly property int normal: Math.round(200 * motionScale)
     readonly property int slow: Math.round(380 * motionScale)
-    readonly property int sliderBar: sliderSize === "slim" ? 12 : (sliderSize === "bold" ? 20 : 16)
+    readonly property int sliderBar: t.sliderSize === "slim" ? 12 : (t.sliderSize === "bold" ? 20 : 16)
 
     // Test and debugging trace, silent unless QT_LOGGING_RULES="bunnymix.ui.info=true".
     readonly property LoggingCategory uiLog: LoggingCategory { name: "bunnymix.ui"; defaultLogLevel: LoggingCategory.Warning }

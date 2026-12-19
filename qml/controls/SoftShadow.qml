@@ -11,14 +11,16 @@ Item {
     property real lift: 3
     z: -1
     anchors.fill: parent
+    visible: Theme.shadowStrength > 0
+    readonly property real k: strength * Theme.shadowStrength
     Rectangle {
         anchors.fill: parent; anchors.margins: -1; anchors.topMargin: sh.lift - 1; anchors.bottomMargin: -sh.lift - 2
         radius: sh.radius + 2
-        color: Theme.alpha(Theme.shadow, 0.035 * sh.strength)
+        color: Theme.alpha(Theme.shadow, 0.035 * sh.k)
     }
     Rectangle {
         anchors.fill: parent; anchors.topMargin: sh.lift * 0.5; anchors.bottomMargin: -sh.lift * 0.5
         radius: sh.radius
-        color: Theme.alpha(Theme.shadow, 0.05 * sh.strength)
+        color: Theme.alpha(Theme.shadow, 0.05 * sh.k)
     }
 }

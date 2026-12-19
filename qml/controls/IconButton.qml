@@ -11,17 +11,26 @@ Rectangle {
     property bool primary: false          // filled pink call-to-action
     property int iconSize: 14
     signal clicked()
-    implicitWidth: text.length ? row.implicitWidth + 20 : 28
-    implicitHeight: 28
-    radius: 8
-    color: primary ? (ma.containsMouse ? Theme.hot : Theme.pink)
+    implicitWidth: text.length ? row.implicitWidth + 20 : Theme.ctl(28)
+    implicitHeight: Theme.ctl(28)
+    radius: Theme.r(8)
+    // Customize > UI Appearance > Buttons: soft (a light fill), filled (the
+    // primary colour) or outline (no fill until hovered).
+    readonly property string look: Theme.buttonStyle
+    readonly property bool filled: primary || (look === "filled" && !active)
+    color: ma.pressed ? (filled ? Qt.darker(Theme.hot, 1.08) : Theme.pressed)
+         : primary ? (ma.containsMouse ? Theme.hot : Theme.pink)
          : active ? Theme.baby
-         : (ma.containsMouse ? Theme.raised : Theme.panel)
-    border.color: primary ? Theme.alpha(Theme.hot, 0.8) : (active ? Theme.alpha(Theme.hot, 0.55) : Theme.line)
+         : look === "filled" ? (ma.containsMouse ? Theme.hot : Theme.pink)
+         : look === "outline" ? (ma.containsMouse ? Theme.raised : Theme.alpha(Theme.buttonBg, 0))
+         : (ma.containsMouse ? Theme.raised : Theme.buttonBg)
+    border.color: filled ? Theme.alpha(Theme.hot, 0.8) : (active ? Theme.alpha(Theme.hot, 0.55)
+                  : look === "outline" ? Theme.alpha(Theme.hot, 0.6) : Theme.line)
+    border.width: Math.max(1, Theme.border)
     scale: ma.pressed ? 0.96 : 1
     Behavior on color { ColorAnimation { duration: Theme.fast } }
     Behavior on scale { NumberAnimation { duration: 90 } }
-    SoftShadow { radius: b.radius; lift: 2; strength: ma.containsMouse ? 1.2 : 0.7 }
+    SoftShadow { visible: b.look !== "outline" && Theme.shadowStrength > 0; radius: b.radius; lift: 2; strength: ma.containsMouse ? 1.2 : 0.7 }
     Row {
         id: row
         anchors.centerIn: parent
@@ -36,8 +45,8 @@ Rectangle {
         Text {
             visible: b.text.length > 0
             text: b.text
-            color: Theme.text
-            font.family: Theme.font; font.pixelSize: Theme.fsSmall; font.weight: Font.DemiBold
+            color: b.filled ? Theme.onAccent : Theme.buttonText
+            font.family: Theme.buttonFont; font.pixelSize: Theme.fsButton; font.weight: Theme.wButton
             anchors.verticalCenter: parent.verticalCenter
         }
     }

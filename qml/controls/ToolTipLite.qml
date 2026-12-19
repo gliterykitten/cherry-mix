@@ -14,14 +14,14 @@ Loader {
     anchors.horizontalCenter: parent.horizontalCenter
     sourceComponent: Rectangle {
         width: tl.implicitWidth + 16; height: tl.implicitHeight + 9
-        radius: 8
+        radius: Theme.r(8)
         color: Theme.alpha(Theme.text, 0.94)
         Text {
             id: tl
             anchors.centerIn: parent
             text: t.text
-            color: "#ffffff"
-            font.family: Theme.font; font.pixelSize: Theme.fsTiny; font.weight: Font.Medium
+            color: Theme.onStrong
+            font.family: Theme.labelFont; font.pixelSize: Theme.fsTiny; font.weight: Theme.wMedium
         }
     }
 }

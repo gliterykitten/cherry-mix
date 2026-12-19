@@ -15,26 +15,26 @@ Item {
         property var targets
         width: parent ? parent.width : 300
         height: 56
-        radius: 13
+        radius: Theme.r(13)
         color: rowHover.containsMouse ? Theme.panelHi : Theme.panel
         border.color: Theme.lineSoft
         MouseArea { id: rowHover; anchors.fill: parent; hoverEnabled: true; acceptedButtons: Qt.NoButton }
         Rectangle {
             id: ic
-            width: 32; height: 32; radius: 11
+            width: 32; height: 32; radius: Theme.r(11)
             anchors.left: parent.left; anchors.leftMargin: 10; anchors.verticalCenter: parent.verticalCenter
             color: Theme.baby
             Text { anchors.centerIn: parent; text: (row.app.name || "?").charAt(0).toUpperCase()
-                   color: Theme.roseText; font.family: Theme.font; font.pixelSize: Theme.fsCard; font.weight: Font.DemiBold }
+                   color: Theme.roseText; font.family: Theme.font; font.pixelSize: Theme.fsCard; font.weight: Theme.wStrong }
         }
         Column {
             anchors.left: ic.right; anchors.leftMargin: 10
             anchors.right: pick.left; anchors.rightMargin: 10
             anchors.verticalCenter: parent.verticalCenter
             Text { width: parent.width; text: row.app.name; elide: Text.ElideRight; color: Theme.text
-                   font.family: Theme.font; font.pixelSize: Theme.fs; font.weight: Font.DemiBold }
+                   font.family: Theme.font; font.pixelSize: Theme.fs; font.weight: Theme.wStrong }
             Text { width: parent.width; text: row.app.media; elide: Text.ElideRight; color: Theme.textDim
-                   font.family: Theme.font; font.pixelSize: Theme.fsTiny }
+                   font.family: Theme.labelFont; font.weight: Theme.wLabel; font.pixelSize: Theme.fsTiny }
         }
         Select {
             id: pick
@@ -57,10 +57,10 @@ Item {
         property string emptyText
         width: parent.width
         spacing: 8
-        Text { text: sec.title; color: Theme.textSoft; font.family: Theme.font; font.pixelSize: Theme.fsSmall
-               font.weight: Font.DemiBold }
+        Text { text: sec.title; color: Theme.textSoft; font.family: Theme.labelFont; font.pixelSize: Theme.fsSmall
+               font.weight: Theme.wStrong }
         Text { width: parent.width; text: sec.hint; wrapMode: Text.WordWrap; color: Theme.textDim
-               font.family: Theme.font; font.pixelSize: Theme.fsTiny }
+               font.family: Theme.labelFont; font.weight: Theme.wLabel; font.pixelSize: Theme.fsTiny }
         Repeater {
             model: sec.apps
             AppRow { required property var modelData; app: modelData; targets: sec.targets }
@@ -68,7 +68,7 @@ Item {
         Rectangle {   // empty state
             visible: sec.apps.length === 0
             width: parent.width; height: 72
-            radius: 14
+            radius: Theme.r(14)
             color: Theme.alpha(Theme.baby, 0.55)
             Image {
                 id: sleepy
@@ -81,7 +81,7 @@ Item {
             Text { anchors.left: sleepy.right; anchors.leftMargin: 14; anchors.right: parent.right; anchors.rightMargin: 14
                    anchors.verticalCenter: parent.verticalCenter
                    text: sec.emptyText; wrapMode: Text.WordWrap; color: Theme.textDim
-                   font.family: Theme.font; font.pixelSize: Theme.fsSmall }
+                   font.family: Theme.labelFont; font.weight: Theme.wLabel; font.pixelSize: Theme.fsSmall }
         }
     }
 
@@ -109,7 +109,7 @@ Item {
             wrapMode: Text.WordWrap
             text: "Moving apps uses your session manager (WirePlumber), the same way pavucontrol does. You can also pick “Cherry …” devices directly in each app's own audio settings."
             color: Theme.textDim
-            font.family: Theme.font; font.pixelSize: Theme.fsTiny
+            font.family: Theme.labelFont; font.weight: Theme.wLabel; font.pixelSize: Theme.fsTiny
         }
     }
 

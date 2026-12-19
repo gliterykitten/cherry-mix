@@ -14,8 +14,9 @@ Rectangle {
     property string fallbackLabel: ""   // shown when `value` is not in the model (no warning)
     signal picked(string name)
 
-    implicitHeight: 28
-    radius: 9
+    implicitHeight: Theme.ctl(28)
+    radius: Theme.r(9)
+    border.width: Math.max(1, Theme.border)
     color: ma.containsMouse || pop.visible ? Theme.panelHi : Theme.panel
     border.color: pop.visible ? Theme.hot : (ma.containsMouse ? Theme.alpha(Theme.hot, 0.5) : Theme.line)
     Behavior on color { ColorAnimation { duration: Theme.fast } }
@@ -46,13 +47,13 @@ Rectangle {
             text: sel.labelFor(sel.value)
             elide: Text.ElideRight
             color: sel.missing ? Theme.rose : (sel.value.length ? Theme.text : Theme.textDim)
-            font.family: Theme.font; font.pixelSize: Theme.fsTiny; font.weight: Font.Medium
+            font.family: Theme.buttonFont; font.pixelSize: Theme.fsTiny; font.weight: Theme.wMedium
             anchors.verticalCenter: parent.verticalCenter
         }
     }
     Image {
         id: chev
-        source: "qrc:/assets/icons/chevron.svg"
+        source: Theme.icon("chevron")
         width: 12; height: 12; sourceSize: Qt.size(24, 24)
         anchors.right: parent.right; anchors.rightMargin: 7
         anchors.verticalCenter: parent.verticalCenter
@@ -80,10 +81,10 @@ Rectangle {
         enter: Transition { NumberAnimation { property: "opacity"; from: 0; to: 1; duration: Theme.fast } }
         exit: Transition { NumberAnimation { property: "opacity"; from: 1; to: 0; duration: Theme.fast } }
         background: Rectangle {
-            radius: 14
+            radius: Theme.r(14)
             color: Theme.panel
             border.color: Theme.line
-            SoftShadow { radius: 14; lift: 6; strength: 2.2 }
+            SoftShadow { radius: Theme.r(14); lift: 6; strength: 2.2 }
         }
         contentItem: ListView {
             id: list
@@ -94,7 +95,7 @@ Rectangle {
                 required property var modelData
                 width: ListView.view.width
                 height: 32
-                radius: 9
+                radius: Theme.r(9)
                 color: hov.containsMouse ? Theme.raised : (modelData.name === sel.value ? Theme.baby : Theme.alpha(Theme.baby, 0))
                 Row {
                     anchors.fill: parent; anchors.leftMargin: 10; spacing: 9
@@ -109,8 +110,8 @@ Rectangle {
                         text: modelData.label
                         elide: Text.ElideRight
                         color: Theme.text
-                        font.family: Theme.font; font.pixelSize: Theme.fsSmall
-                        font.weight: modelData.name === sel.value ? Font.DemiBold : Font.Normal
+                        font.family: Theme.labelFont; font.pixelSize: Theme.fsSmall
+                        font.weight: modelData.name === sel.value ? Theme.wStrong : Theme.wLabel
                         anchors.verticalCenter: parent.verticalCenter
                     }
                 }
@@ -137,7 +138,7 @@ Rectangle {
                     anchors.horizontalCenter: parent.horizontalCenter
                     text: sel.emptyText
                     color: Theme.textDim
-                    font.family: Theme.font; font.pixelSize: Theme.fsSmall
+                    font.family: Theme.labelFont; font.weight: Theme.wLabel; font.pixelSize: Theme.fsSmall
                 }
             }
         }

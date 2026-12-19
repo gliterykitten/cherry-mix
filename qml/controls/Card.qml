@@ -11,14 +11,15 @@ Rectangle {
     property string icon: ""
     property color accent: Theme.pink
     property int pad: Theme.pad
-    property int spacing: 8
+    property int spacing: Theme.sp(8)
     default property alias content: body.data
     property alias headerRight: right.data
     property string decor: ""          // a small pencil doodle in the top-right corner (only when the header has no controls)
     implicitHeight: col.implicitHeight + 2 * pad
     radius: Theme.radius
-    color: Theme.panel
+    color: Theme.alpha(Theme.panel, Theme.panelAlpha)
     border.color: Theme.lineSoft
+    border.width: Theme.border
     SoftShadow { radius: card.radius; strength: 0.8; lift: 2 }
     Image {
         visible: card.decor.length > 0 && right.children.length === 0
@@ -36,16 +37,19 @@ Rectangle {
         width: card.width - 2 * card.pad
         spacing: card.spacing
         Item {
+            id: headBox
             visible: card.title.length > 0
             width: parent.width
-            height: Math.max(24, head.implicitHeight)
+            // the extras go under the title when both do not fit on one line
+            readonly property bool stacked: right.width > 0 && 33 + titleText.implicitWidth + 16 + right.width > width
+            height: stacked ? head.implicitHeight + 6 + right.height : Math.max(24, head.implicitHeight)
             Row {
                 id: head
                 spacing: 9
-                anchors.verticalCenter: parent.verticalCenter
+                y: headBox.stacked ? 0 : (headBox.height - height) / 2
                 Rectangle {
                     visible: card.icon.length > 0
-                    width: 24; height: width; radius: 7
+                    width: 24; height: width; radius: Theme.r(7)
                     color: Theme.alpha(card.accent, 0.5)
                     anchors.verticalCenter: parent.verticalCenter
                     Image { anchors.centerIn: parent; source: card.icon; width: 13; height: width; sourceSize: Qt.size(36, 36) }
@@ -53,17 +57,19 @@ Rectangle {
                 Column {
                     anchors.verticalCenter: parent.verticalCenter
                     spacing: 0
-                    Text { text: card.title; color: Theme.text; font.family: Theme.display; font.pixelSize: Theme.fsCard
-                           font.weight: Font.DemiBold }
+                    Text { id: titleText; text: card.title; color: Theme.text; font.family: Theme.display; font.pixelSize: Theme.fsCard
+                           font.weight: Theme.wHeading
+                           width: Math.min(implicitWidth, col.width - 33); elide: Text.ElideRight }
                     Text { visible: card.subtitle.length > 0; text: card.subtitle; color: Theme.textDim
-                           font.family: Theme.font; font.pixelSize: Theme.fsSmall
-                           width: Math.min(implicitWidth, col.width - 60 - right.width); elide: Text.ElideRight }
+                           font.family: Theme.labelFont; font.weight: Theme.wLabel; font.pixelSize: Theme.fsSmall
+                           width: Math.min(implicitWidth, col.width - (headBox.stacked ? 33 : 60 + right.width)); elide: Text.ElideRight }
                 }
             }
             Row {
                 id: right
                 spacing: 8
-                anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter
+                x: headBox.stacked ? 0 : parent.width - width
+                y: headBox.stacked ? head.implicitHeight + 6 : (headBox.height - height) / 2
             }
         }
         Column {

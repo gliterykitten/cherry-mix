@@ -13,9 +13,9 @@ Page {
         property string k
         property string v
         width: parent ? parent.width : 200; height: 26
-        Text { text: parent.k; color: Theme.textDim; font.family: Theme.font; font.pixelSize: Theme.fsSmall; anchors.verticalCenter: parent.verticalCenter }
-        Text { anchors.right: parent.right; text: parent.v; color: Theme.text; font.family: Theme.font; font.pixelSize: Theme.fsSmall + 1
-               font.weight: Font.DemiBold; anchors.verticalCenter: parent.verticalCenter }
+        Text { text: parent.k; color: Theme.textDim; font.family: Theme.labelFont; font.weight: Theme.wLabel; font.pixelSize: Theme.fsSmall; anchors.verticalCenter: parent.verticalCenter }
+        Text { anchors.right: parent.right; text: parent.v; color: Theme.text; font.family: Theme.labelFont; font.pixelSize: Theme.fsSmall + 1
+               font.weight: Theme.wStrong; anchors.verticalCenter: parent.verticalCenter }
     }
 
     Grid {
@@ -23,14 +23,14 @@ Page {
         Card {
             width: page.colWidth(page.n)
             title: "Microphones & inputs"; subtitle: "Real devices Cherry listens to"
-            icon: "qrc:/assets/icons/mic.svg"
+            icon: Theme.icon("mic")
             Repeater {
                 model: bm.hwCount
                 Column {
                     required property int index
                     readonly property var s: { bm.revision; return bm.strip(index) }
                     width: parent.width; spacing: 6
-                    Text { text: s.label; color: Theme.text; font.family: Theme.font; font.pixelSize: Theme.fs; font.weight: Font.DemiBold }
+                    Text { text: s.label; color: Theme.text; font.family: Theme.font; font.pixelSize: Theme.fs; font.weight: Theme.wStrong }
                     Select { width: parent.width; height: 32; model: bm.inputDevices; value: s.target
                              placeholder: "Pick a microphone…"; emptyText: "No microphones found"
                              onPicked: (name) => bm.setStripTarget(index, name) }
@@ -41,14 +41,14 @@ Page {
         Card {
             width: page.colWidth(page.n)
             title: "Outputs"; subtitle: "Speakers and headsets you listen on"
-            icon: "qrc:/assets/icons/headphones.svg"
+            icon: Theme.icon("headphones")
             Repeater {
                 model: bm.aCount
                 Column {
                     required property int index
                     readonly property var b: { bm.revision; return bm.bus(index) }
                     width: parent.width; spacing: 6
-                    Text { text: b.name + " · " + b.label; color: Theme.text; font.family: Theme.font; font.pixelSize: Theme.fs; font.weight: Font.DemiBold }
+                    Text { text: b.name + " · " + b.label; color: Theme.text; font.family: Theme.font; font.pixelSize: Theme.fs; font.weight: Theme.wStrong }
                     Select { width: parent.width; height: 32; model: bm.outputDevices; value: b.target
                              placeholder: "Pick an output…"; emptyText: "No outputs found"
                              onPicked: (name) => bm.setBusTarget(index, name) }
@@ -60,9 +60,9 @@ Page {
 
     Card {
         width: page.innerWidth
-        title: "Cherry virtual devices"; icon: "qrc:/assets/icons/devices.svg"; accent: Theme.lavender
+        title: "Cherry virtual devices"; icon: Theme.icon("devices"); accent: Theme.lavender
         subtitle: "These appear in every app's sound settings. Rename them here."
-        headerRight: IconButton { visible: bm.needsRestart; primary: true; icon: "qrc:/assets/icons/refresh.svg"; text: "Apply new names"
+        headerRight: IconButton { visible: bm.needsRestart; primary: true; icon: Theme.icon("refresh"); text: "Apply new names"
                                   onClicked: bm.restartEngine() }
         SettingRow {
             width: parent.width
@@ -80,19 +80,19 @@ Page {
             width: parent.width; columns: n; columnSpacing: 28; rowSpacing: 8
             Column {
                 width: (vg.width - (vg.n - 1) * 28) / vg.n; spacing: 8
-                Text { text: "Apps play into"; color: Theme.textFaint; font.family: Theme.font; font.pixelSize: Theme.fsTiny
-                       font.weight: Font.DemiBold }
+                Text { text: "Apps play into"; color: Theme.textFaint; font.family: Theme.labelFont; font.pixelSize: Theme.fsTiny
+                       font.weight: Theme.wStrong }
                 Repeater {
                     model: bm.virtualCount
                     Rectangle {
                         required property int index
                         readonly property var s: { bm.revision; return bm.strip(bm.hwCount + index) }
-                        width: parent.width; height: 40; radius: 12; color: Theme.alpha(Theme.lavender, 0.22); border.color: Theme.lineSoft
+                        width: parent.width; height: 40; radius: Theme.r(12); color: Theme.alpha(Theme.lavender, 0.22); border.color: Theme.lineSoft
                         Text { id: pre; x: 12; anchors.verticalCenter: parent.verticalCenter; text: "Cherry"
-                               color: Theme.textDim; font.family: Theme.font; font.pixelSize: Theme.fs }
+                               color: Theme.textDim; font.family: Theme.font; font.weight: Theme.wBody; font.pixelSize: Theme.fs }
                         TextInput { anchors.left: pre.right; anchors.leftMargin: 5; anchors.right: parent.right; anchors.rightMargin: 12
                                     anchors.verticalCenter: parent.verticalCenter; text: s.label; maximumLength: 24; clip: true; selectByMouse: true
-                                    color: Theme.text; font.family: Theme.font; font.pixelSize: Theme.fs; font.weight: Font.DemiBold
+                                    color: Theme.text; font.family: Theme.font; font.pixelSize: Theme.fs; font.weight: Theme.wStrong
                                     selectionColor: Theme.pink; selectedTextColor: Theme.text
                                     onEditingFinished: bm.setStripLabel(bm.hwCount + index, text) }
                     }
@@ -100,19 +100,19 @@ Page {
             }
             Column {
                 width: (vg.width - (vg.n - 1) * 28) / vg.n; spacing: 8
-                Text { text: "Apps record from"; color: Theme.textFaint; font.family: Theme.font; font.pixelSize: Theme.fsTiny
-                       font.weight: Font.DemiBold }
+                Text { text: "Apps record from"; color: Theme.textFaint; font.family: Theme.labelFont; font.pixelSize: Theme.fsTiny
+                       font.weight: Theme.wStrong }
                 Repeater {
                     model: bm.bCount
                     Rectangle {
                         required property int index
                         readonly property var b: { bm.revision; return bm.bus(bm.aCount + index) }
-                        width: parent.width; height: 40; radius: 12; color: Theme.alpha(Theme.lavender, 0.22); border.color: Theme.lineSoft
+                        width: parent.width; height: 40; radius: Theme.r(12); color: Theme.alpha(Theme.lavender, 0.22); border.color: Theme.lineSoft
                         Text { id: pre2; x: 12; anchors.verticalCenter: parent.verticalCenter; text: "Cherry"
-                               color: Theme.textDim; font.family: Theme.font; font.pixelSize: Theme.fs }
+                               color: Theme.textDim; font.family: Theme.font; font.weight: Theme.wBody; font.pixelSize: Theme.fs }
                         TextInput { anchors.left: pre2.right; anchors.leftMargin: 5; anchors.right: parent.right; anchors.rightMargin: 12
                                     anchors.verticalCenter: parent.verticalCenter; text: b.label; maximumLength: 24; clip: true; selectByMouse: true
-                                    color: Theme.text; font.family: Theme.font; font.pixelSize: Theme.fs; font.weight: Font.DemiBold
+                                    color: Theme.text; font.family: Theme.font; font.pixelSize: Theme.fs; font.weight: Theme.wStrong
                                     selectionColor: Theme.pink; selectedTextColor: Theme.text
                                     onEditingFinished: bm.setBusLabel(bm.aCount + index, text) }
                     }
@@ -123,9 +123,9 @@ Page {
 
     Card {
         width: page.innerWidth
-        title: "Audio engine"; icon: "qrc:/assets/icons/power.svg"
+        title: "Audio engine"; icon: Theme.icon("power")
         subtitle: "One PipeWire node does all the mixing in a single cycle"
-        headerRight: IconButton { visible: !bm.anotherInstance; icon: "qrc:/assets/icons/refresh.svg"; text: "Restart engine"; onClicked: bm.restartEngine() }
+        headerRight: IconButton { visible: !bm.anotherInstance; icon: Theme.icon("refresh"); text: "Restart engine"; onClicked: bm.restartEngine() }
         Grid {
             id: eg
             readonly property int n: Math.min(3, Math.max(1, Math.floor(width / 300)))

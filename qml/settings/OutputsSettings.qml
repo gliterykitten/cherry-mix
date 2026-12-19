@@ -11,13 +11,13 @@ Page {
 
     Rectangle {
         visible: bm.needsRestart
-        width: page.innerWidth; height: 52; radius: 14
+        width: page.innerWidth; height: 52; radius: Theme.r(14)
         color: Theme.alpha(Theme.pink, 0.45); border.color: Theme.alpha(Theme.hot, 0.5)
         Text { x: 16; anchors.verticalCenter: parent.verticalCenter; width: parent.width - applyBtn.width - 44; wrapMode: Text.WordWrap
                text: "New device names appear in other apps after the engine restarts."
-               color: Theme.text; font.family: Theme.font; font.pixelSize: Theme.fsSmall + 1; font.weight: Font.DemiBold }
+               color: Theme.text; font.family: Theme.labelFont; font.pixelSize: Theme.fsSmall + 1; font.weight: Theme.wStrong }
         IconButton { id: applyBtn; anchors.right: parent.right; anchors.rightMargin: 10; anchors.verticalCenter: parent.verticalCenter
-                     primary: true; icon: "qrc:/assets/icons/refresh.svg"; text: "Apply names"; onClicked: bm.restartEngine() }
+                     primary: true; icon: Theme.icon("refresh"); text: "Apply names"; onClicked: bm.restartEngine() }
     }
 
     component OutputRow: Column {
@@ -49,7 +49,7 @@ Page {
         }
         Text { visible: !orow.b.isA; width: parent.width; wrapMode: Text.WordWrap
                text: "A virtual microphone: pick “Cherry " + orow.b.label + "” as the microphone in Discord, OBS or any recording app."
-               color: Theme.textDim; font.family: Theme.font; font.pixelSize: Theme.fsSmall }
+               color: Theme.textDim; font.family: Theme.labelFont; font.weight: Theme.wLabel; font.pixelSize: Theme.fsSmall }
         SettingRow {
             divider: false
             title: "Safety limiter"; description: "Never lets this output go above " + (orow.b.ceilingDb || 0).toFixed(1) + " dB, so nobody gets blasted."
@@ -62,13 +62,13 @@ Page {
     Card {
         width: page.innerWidth
         title: "Speakers and headsets"; subtitle: "What you listen on"
-        icon: "qrc:/assets/icons/headphones.svg"
+        icon: Theme.icon("headphones")
         Repeater { model: bm.aCount; OutputRow { required property int index; ix: index } }
     }
     Card {
         width: page.innerWidth
         title: "Virtual microphones"; subtitle: "What other apps record from"
-        icon: "qrc:/assets/icons/mic.svg"; accent: Theme.lavender
+        icon: Theme.icon("mic"); accent: Theme.lavender
         Repeater { model: bm.bCount; OutputRow { required property int index; ix: bm.aCount + index } }
     }
 }

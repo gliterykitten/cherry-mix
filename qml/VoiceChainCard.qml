@@ -25,9 +25,9 @@ Card {
     readonly property var order: { bm.revision; return bm.chainOrder(strip) }
     readonly property var tel: bm.selectedTelemetry
     title: "Voice chain"; subtitle: "Runs top to bottom · " + (vc.tel.latencyMs || 0).toFixed(1) + " ms processing delay"
-    icon: "qrc:/assets/icons/sparkle.svg"
+    icon: Theme.icon("sparkle")
     headerRight: [
-        Text { text: "Presets"; color: Theme.textDim; font.family: Theme.font; font.pixelSize: Theme.fsSmall; anchors.verticalCenter: parent.verticalCenter },
+        Text { text: "Presets"; color: Theme.textDim; font.family: Theme.labelFont; font.weight: Theme.wLabel; font.pixelSize: Theme.fsSmall; anchors.verticalCenter: parent.verticalCenter },
         Repeater {
             model: [ { id: "natural", t: "Natural" }, { id: "broadcast", t: "Broadcast" }, { id: "noisy", t: "Noisy room" }, { id: "bypass", t: "Bypass all" } ]
             Pill { required property var modelData; text: modelData.t; checkable: false; anchors.verticalCenter: parent.verticalCenter
@@ -42,29 +42,29 @@ Card {
             required property int index
             readonly property var m: { bm.revision; return bm.module(vc.strip, modelData) }
             readonly property bool on: m.on === true
-            width: parent.width; height: 52; radius: 14
+            width: parent.width; height: 52; radius: Theme.r(14)
             color: on ? Theme.panelHi : (hov.containsMouse ? Theme.alpha(Theme.panelHi, 0.6) : Theme.alpha(Theme.panelHi, 0))
             border.color: on ? Theme.alpha(Theme.hot, 0.35) : Theme.lineSoft
             MouseArea { id: hov; anchors.fill: parent; hoverEnabled: true; acceptedButtons: Qt.NoButton }
             Text { id: num; x: 14; width: 20; anchors.verticalCenter: parent.verticalCenter; text: row.index + 1
-                   color: Theme.textFaint; font.family: Theme.display; font.pixelSize: Theme.fsCard; font.weight: Font.DemiBold }
+                   color: Theme.textFaint; font.family: Theme.display; font.pixelSize: Theme.fsCard; font.weight: Theme.wHeading }
             Switch { id: sw; anchors.left: num.right; anchors.leftMargin: 6; anchors.verticalCenter: parent.verticalCenter
                      checked: row.on; onToggled: (v) => bm.setModuleParam(vc.strip, row.modelData, "on", v) }
             Column {
                 anchors.left: sw.right; anchors.leftMargin: 14; anchors.verticalCenter: parent.verticalCenter
                 anchors.right: tools.left; anchors.rightMargin: 12
                 Text { text: bm.moduleName(row.modelData); color: row.on ? Theme.text : Theme.textDim
-                       font.family: Theme.font; font.pixelSize: Theme.fs; font.weight: Font.DemiBold }
+                       font.family: Theme.font; font.pixelSize: Theme.fs; font.weight: Theme.wStrong }
                 Text { width: parent.width; elide: Text.ElideRight; text: (vc.about[row.modelData] || {}).d || ""
-                       color: Theme.textDim; font.family: Theme.font; font.pixelSize: Theme.fsTiny }
+                       color: Theme.textDim; font.family: Theme.labelFont; font.weight: Theme.wLabel; font.pixelSize: Theme.fsTiny }
             }
             Row {
                 id: tools
                 anchors.right: parent.right; anchors.rightMargin: 10; anchors.verticalCenter: parent.verticalCenter
                 spacing: 6
-                IconButton { width: 30; height: 30; iconSize: 13; icon: "qrc:/assets/icons/left.svg"; rotation: 90; tip: "Earlier in the chain"
+                IconButton { width: 30; height: 30; iconSize: 13; icon: Theme.icon("left"); rotation: 90; tip: "Earlier in the chain"
                              opacity: row.index > 0 ? 1 : 0.3; onClicked: if (row.index > 0) bm.moveModule(vc.strip, row.index, row.index - 1) }
-                IconButton { width: 30; height: 30; iconSize: 13; icon: "qrc:/assets/icons/right.svg"; rotation: 90; tip: "Later in the chain"
+                IconButton { width: 30; height: 30; iconSize: 13; icon: Theme.icon("right"); rotation: 90; tip: "Later in the chain"
                              opacity: row.index < vc.order.length - 1 ? 1 : 0.3
                              onClicked: if (row.index < vc.order.length - 1) bm.moveModule(vc.strip, row.index, row.index + 1) }
                 IconButton { height: 30; text: "Adjust"; onClicked: vc.adjust((vc.about[row.modelData] || {}).page || "mic") }

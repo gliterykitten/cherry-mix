@@ -54,7 +54,7 @@ Rectangle {
         color: bar.s.mute ? Theme.alpha(Theme.rose, 0.14) : (bar.state === "live" ? Theme.pink : Theme.baby)
         border.color: bar.s.mute ? Theme.alpha(Theme.rose, 0.6) : Theme.alpha(Theme.hot, micMa.containsMouse ? 0.9 : 0.4)
         Behavior on color { ColorAnimation { duration: Theme.normal } }
-        Image { anchors.centerIn: parent; source: "qrc:/assets/icons/mic.svg"; width: 18; height: 18; sourceSize: Qt.size(36, 36)
+        Image { anchors.centerIn: parent; source: Theme.icon("mic"); width: 18; height: 18; sourceSize: Qt.size(36, 36)
                 opacity: bar.s.mute ? 0.55 : 1 }
         Rectangle {   // slash when muted
             visible: bar.s.mute
@@ -80,13 +80,13 @@ Rectangle {
         anchors.left: micBtn.right; anchors.leftMargin: 11; anchors.verticalCenter: parent.verticalCenter
         spacing: 0
         Text { text: "Live microphone · " + (bar.s.label || ""); color: Theme.textFaint
-               font.family: Theme.font; font.pixelSize: Theme.fsTiny; font.weight: Font.DemiBold
+               font.family: Theme.labelFont; font.pixelSize: Theme.fsTiny; font.weight: Theme.wStrong
                width: parent.width; elide: Text.ElideRight }
         Text { text: bar.deviceLabel.length ? bar.deviceLabel : (bar.s.target ? bar.s.target : "—")
-               color: Theme.text; font.family: Theme.font; font.pixelSize: Theme.fs; font.weight: Font.DemiBold
+               color: Theme.text; font.family: Theme.font; font.pixelSize: Theme.fs; font.weight: Theme.wStrong
                width: parent.width; elide: Text.ElideRight }
         Text { text: bar.stateText; color: bar.state === "live" ? Theme.roseText : Theme.textDim
-               font.family: Theme.font; font.pixelSize: Theme.fsTiny; font.weight: Font.DemiBold
+               font.family: Theme.labelFont; font.pixelSize: Theme.fsTiny; font.weight: Theme.wStrong
                width: parent.width; elide: Text.ElideRight }
     }
 
@@ -96,7 +96,7 @@ Rectangle {
         anchors.left: info.right; anchors.leftMargin: 12
         anchors.right: meterCol.left; anchors.rightMargin: 16
         anchors.top: parent.top; anchors.bottom: parent.bottom; anchors.margins: 10
-        radius: 9
+        radius: Theme.r(9)
         color: Theme.alpha(Theme.baby, 0.45)
         MicVisualizer {
             anchors.fill: parent
@@ -113,20 +113,21 @@ Rectangle {
     // ---- level meter + options
     Column {
         id: meterCol
-        width: 236
+        width: Math.max(236, segRow.implicitWidth)
         anchors.right: parent.right; anchors.rightMargin: 14; anchors.verticalCenter: parent.verticalCenter
         spacing: 5
         Item {
             width: parent.width; height: 13
-            Text { text: "Input level"; color: Theme.textFaint; font.family: Theme.font; font.pixelSize: Theme.fsTiny
-                   font.weight: Font.DemiBold; anchors.verticalCenter: parent.verticalCenter }
+            Text { text: "Input level"; color: Theme.textFaint; font.family: Theme.labelFont; font.pixelSize: Theme.fsTiny
+                   font.weight: Theme.wStrong; anchors.verticalCenter: parent.verticalCenter }
             Text { anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter
                    text: bm.micDb <= -60 ? "quiet" : Math.round(bm.micDb) + " dB"
                    color: bm.micDb > -3 ? Theme.rose : Theme.textSoft
-                   font.family: Theme.font; font.pixelSize: Theme.fsTiny; font.weight: Font.DemiBold }
+                   font.family: Theme.labelFont; font.pixelSize: Theme.fsTiny; font.weight: Theme.wStrong }
         }
         HMeter { width: parent.width; height: 6; value: bm.micLevel; peak: bm.micPeak; clipAt: 0.95 }
         Row {
+            id: segRow
             spacing: 8
             Segmented {
                 model: [ { id: "raw", text: "Raw" }, { id: "clean", text: "Clean" } ]

@@ -29,7 +29,7 @@ Item {
     property string valueText: ""         // e.g. "-6.0 dB"; shown on the right and in the bubble
     property int readoutWidth: valueText.length > 0 ? 62 : 0
     property string name: ""              // what it controls, for screen readers and tests
-    property color accent: Theme.hot
+    property color accent: Theme.sliderFill
     property color accentSoft: Theme.pink
     property bool dimmed: false
     signal moved(real value)
@@ -72,7 +72,7 @@ Item {
             anchors.fill: bar; anchors.margins: -3
             radius: height / 2
             color: "transparent"
-            border.color: Theme.alpha(s.accent, 0.55); border.width: 1.5
+            border.color: Theme.alpha(Theme.focus, 0.7); border.width: 1.5
             opacity: s.activeFocus && !ma.containsMouse && !ma.pressed ? 1 : 0
             Behavior on opacity { NumberAnimation { duration: Theme.fast } }
         }
@@ -103,6 +103,14 @@ Item {
                 width: Math.max(bar.hasValue ? Math.min(parent.height, parent.width) : 0, bar.b - bar.a)
                 height: parent.height; radius: height / 2
                 color: s.engaged ? Qt.darker(s.accent, 1.05) : s.accent
+                // Customize > UI Appearance > Slider fill: from the paler colour to the accent
+                gradient: Theme.sliderGradient ? fillGrad : null
+                Gradient {
+                    id: fillGrad
+                    orientation: Gradient.Horizontal
+                    GradientStop { position: 0; color: s.accentSoft }
+                    GradientStop { position: 1; color: s.engaged ? Qt.darker(s.accent, 1.05) : s.accent }
+                }
                 opacity: s.dimmed ? 0.4 : 1
                 Behavior on opacity { NumberAnimation { duration: Theme.normal } }
                 Behavior on color { ColorAnimation { duration: Theme.fast } }
@@ -126,9 +134,9 @@ Item {
             x: Math.max(-6, Math.min(area.width - width + 6, area.edgeX - width / 2))
             y: bar.y - height - 7
             color: Theme.roseText
-            SoftShadow { radius: 12; lift: 2; strength: 0.8 }
+            SoftShadow { radius: Theme.r(12); lift: 2; strength: 0.8 }
             Text { id: bubbleText; anchors.centerIn: parent; text: s.valueText; color: Theme.onStrong
-                   font.family: Theme.font; font.pixelSize: Theme.fsSmall; font.weight: Font.DemiBold }
+                   font.family: Theme.labelFont; font.pixelSize: Theme.fsSmall; font.weight: Theme.wStrong }
         }
 
         MouseArea {
@@ -197,6 +205,6 @@ Item {
         Behavior on color { ColorAnimation { duration: Theme.fast } }
         Text { anchors.centerIn: parent; text: s.valueText
                color: s.dimmed ? Theme.textDim : Theme.roseText
-               font.family: Theme.font; font.pixelSize: Theme.fsSmall + 1; font.weight: Font.DemiBold }
+               font.family: Theme.labelFont; font.pixelSize: Theme.fsSmall + 1; font.weight: Theme.wStrong }
     }
 }

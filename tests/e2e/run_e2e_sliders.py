@@ -120,9 +120,9 @@ class Gui:
                 self.released.append((m.group(1), float(m.group(2)), int(m.group(3)), m.group(4).strip()))
             elif m := re.search(r"ui edit (\d+) us", line):
                 self.edits.append((now, int(m.group(1))))
-            elif m := re.search(r"\bs?item (\w+) (-?\d+) (-?\d+)", line):
+            elif m := re.search(r"\bs?item ([\w-]+) (-?\d+) (-?\d+)", line):
                 self.items[m.group(1)] = (int(m.group(2)), int(m.group(3)))
-            elif m := re.search(r"\bshown (\w+)", line):
+            elif m := re.search(r"\bshown ([\w-]+)", line):
                 self.shown.append(m.group(1))
             elif re.search(r"\b(settings-\w+|sgroup|slink|scontrol)\b", line):
                 pass   # the sidebar's other layout lines (its groups, links, page controls)

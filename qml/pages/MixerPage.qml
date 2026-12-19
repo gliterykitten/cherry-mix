@@ -9,8 +9,8 @@ Page {
     readonly property int n: columns(400)
 
     component Section: Text {
-        color: Theme.textDim; font.family: Theme.font; font.pixelSize: Theme.fsTiny
-        font.weight: Font.DemiBold
+        color: Theme.textDim; font.family: Theme.labelFont; font.pixelSize: Theme.fsTiny
+        font.weight: Theme.wStrong
         topPadding: 4
     }
 

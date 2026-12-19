@@ -114,7 +114,7 @@ Rectangle {
                 text: bm.moduleName(mc.moduleId)
                 elide: Text.ElideRight
                 color: mc.on ? Theme.text : Theme.textDim
-                font.family: Theme.font; font.pixelSize: Theme.fsSmall; font.weight: Font.DemiBold
+                font.family: Theme.labelFont; font.pixelSize: Theme.fsSmall; font.weight: Theme.wStrong
             }
             Row {
                 id: arrows
@@ -125,10 +125,10 @@ Rectangle {
                     Rectangle {
                         required property var modelData
                         readonly property bool can: modelData.d < 0 ? mc.position > 0 : mc.position < mc.count - 1
-                        width: 18; height: 18; radius: 5
+                        width: 18; height: 18; radius: Theme.r(5)
                         color: am.containsMouse && can ? Theme.raised : Theme.alpha(Theme.raised, 0)
                         opacity: can ? 0.85 : 0.2
-                        Image { anchors.centerIn: parent; source: "qrc:/assets/icons/" + modelData.icon + ".svg"
+                        Image { anchors.centerIn: parent; source: Theme.icon(modelData.icon)
                                 width: 12; height: 12; sourceSize: Qt.size(24, 24) }
                         MouseArea { id: am; anchors.fill: parent; hoverEnabled: true
                                     onClicked: if (parent.can) bm.moveModule(mc.strip, mc.position, mc.position + parent.modelData.d) }
@@ -141,7 +141,7 @@ Rectangle {
             Text {
                 text: mc.status()
                 color: mc.on ? mc.accentText : Theme.textDim
-                font.family: Theme.font; font.pixelSize: Theme.fsTiny; font.weight: Font.Medium
+                font.family: Theme.labelFont; font.pixelSize: Theme.fsTiny; font.weight: Theme.wMedium
                 anchors.verticalCenter: parent.verticalCenter
             }
             GrBar {
@@ -212,7 +212,7 @@ Rectangle {
         anchors.left: parent.left; anchors.right: parent.right; anchors.bottom: parent.bottom
         anchors.margins: 10
         height: Math.max(40, parent.height - 170)
-        radius: 10
+        radius: Theme.r(10)
         color: Theme.alpha(Theme.well, 0.55)
         Canvas {
             id: viz
@@ -267,13 +267,13 @@ Rectangle {
         Rectangle {   // label chip, so the graph never draws through the text
             anchors.left: parent.left; anchors.top: parent.top; anchors.margins: 5
             width: vizText.implicitWidth + 8; height: vizText.implicitHeight + 2
-            radius: 4; color: Theme.alpha(Theme.panel, 0.85)
+            radius: Theme.r(4); color: Theme.alpha(Theme.panel, 0.85)
             Text {
                 id: vizText
                 anchors.centerIn: parent
                 text: mc.vizLabel
                 color: Theme.textDim
-                font.family: Theme.font; font.pixelSize: Theme.fsTiny; font.weight: Font.Medium
+                font.family: Theme.labelFont; font.pixelSize: Theme.fsTiny; font.weight: Theme.wMedium
             }
         }
     }

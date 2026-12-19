@@ -10,7 +10,11 @@ Flickable {
     signal navigate(string page)
     signal aboutRequested()
     readonly property real innerWidth: col.width
-    function columns(minWidth) { return Math.max(1, Math.floor((col.width + Theme.gap) / (minWidth + Theme.gap))) }
+    // minWidth is for the default look; Customize > Layout > Card width scales it
+    function columns(minWidth) {
+        const w = minWidth * Theme.cardMinWidth / 340
+        return Math.max(1, Math.floor((col.width + Theme.gap) / (w + Theme.gap)))
+    }
     function colWidth(n) { return (col.width - (n - 1) * Theme.gap) / n }
 
     contentHeight: col.implicitHeight + 12

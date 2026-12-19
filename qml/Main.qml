@@ -8,8 +8,10 @@
 import QtQml
 import QtQuick
 import QtQuick.Window
+import BunnyMix 1.0
 import "."
 import "controls"
+import "studio"
 
 Window {
     id: win
@@ -25,11 +27,7 @@ Window {
     color: "transparent"          // a compositor (e.g. Hyprland) can blur behind us
 
     // ---- app settings (stored with the session, see prefSpecs() in controller.cpp)
-    Binding { target: Theme; property: "variant"; value: bm.prefs.theme }
-    Binding { target: Theme; property: "motion"; value: bm.prefs.motion }
-    Binding { target: Theme; property: "translucent"; value: bm.prefs.translucent }
-    Binding { target: Theme; property: "decorations"; value: bm.prefs.decorations }
-    Binding { target: Theme; property: "sliderSize"; value: bm.prefs.sliderSize }
+    // (the look itself, colours, fonts and all, comes from Studio: see Theme.qml)
     Binding { target: Theme; property: "sliderBubble"; value: bm.prefs.sliderBubble }
     Binding { target: Theme; property: "wheelStep"; value: bm.prefs.wheelStep === "fine" ? 0.005 : (bm.prefs.wheelStep === "coarse" ? 0.02 : 0.01) }
     Binding { target: Theme; property: "fineFactor"; value: bm.prefs.fineFactor }
@@ -100,18 +98,32 @@ Window {
 
     // ---- groups and their pages (id, label, icon, the QML that shows it, search words)
     readonly property var sections: [
-        { id: "general", hint: "Startup, look and theme", title: "General", name: "General", icon: "gear",
-          sub: "Getting started, startup and the look of Cherry", items: [
+        { id: "general", hint: "Welcome, overview, startup", title: "General", name: "General", icon: "gear",
+          sub: "Getting started, your studio at a glance, startup", items: [
             { id: "welcome", text: "Welcome", icon: "cherry-line", file: "settings/WelcomeSettings",
               sub: "A quick start for your studio", keys: "intro start help tour" },
             { id: "overview", text: "Overview", icon: "home", file: "pages/HomePage",
               sub: "Your studio at a glance", keys: "home dashboard quick volumes virtual mics apps playing" },
             { id: "general", text: "General", icon: "gear", file: "settings/GeneralSettings",
-              sub: "Startup, profiles and resetting things", keys: "login autostart start page profile save load reset" },
-            { id: "appearance", text: "Appearance", icon: "brush", file: "settings/AppearanceSettings",
-              sub: "Window, decorations and motion", keys: "translucent transparency animation motion decoration cherry" },
-            { id: "theme", text: "Theme", icon: "palette", file: "settings/ThemeSettings",
-              sub: "Pick your shade of pink", keys: "colour color palette blush sakura rose" } ] },
+              sub: "Startup, profiles and resetting things", keys: "login autostart start page profile save load reset" } ] },
+        { id: "customize", hint: "Fonts, colours, themes", title: "Customize", name: "Customize", icon: "palette",
+          sub: "Make Cherry look the way you like", items: [
+            { id: "typography", text: "Typography", icon: "type", file: "customize/TypographyPage",
+              sub: "Fonts, sizes and weights", keys: "font text size weight heading label button import" },
+            { id: "colors", text: "Colors", icon: "drop", file: "customize/ColorsPage",
+              sub: "Every colour of the look", keys: "colour color accent primary text border hover meter slider button" },
+            { id: "themes", text: "Themes", icon: "brush", file: "customize/ThemesPage",
+              sub: "Light, dark and your own themes", keys: "theme dark light mode save rename duplicate delete import export blush cream rose" },
+            { id: "backgrounds", text: "Backgrounds", icon: "image", file: "customize/BackgroundsPage",
+              sub: "Colour, gradient or a picture", keys: "background wallpaper picture image gradient blur opacity" },
+            { id: "appearance", text: "UI Appearance", icon: "tune", file: "customize/AppearancePage",
+              sub: "Corners, borders, shadows and controls", keys: "radius corner border shadow density spacing button slider meter size" },
+            { id: "layout", text: "Layout", icon: "layout", file: "customize/LayoutPage",
+              sub: "Sidebar, page width and interface size", keys: "sidebar width panel page card interface size scale" },
+            { id: "visual-effects", text: "Effects", icon: "sparkle", file: "customize/EffectsPage",
+              sub: "See-through, decorations and motion", keys: "translucent transparency opacity blur animation motion decoration glow" },
+            { id: "presets", text: "Presets", icon: "heart", file: "customize/PresetsPage",
+              sub: "Ready-made styles", keys: "preset style compact roomy large sharp minimal" } ] },
         { id: "audio", hint: "Devices, mic and voice", title: "Audio", name: "Audio", icon: "mic",
           sub: "Devices, your microphone and the voice chain", items: [
             { id: "devices", text: "Audio Devices", icon: "devices", file: "pages/DevicesPage",
@@ -181,7 +193,7 @@ Window {
 
     // Select a page, or a group (it opens on the page last used in it).
     // Page names from before the single window (--page, saved settings, page buttons)
-    readonly property var aliases: ({ home: "overview", mic: "microphone", eq: "equalizer", apps: "routing", settings: "general" })
+    readonly property var aliases: ({ home: "overview", mic: "microphone", eq: "equalizer", apps: "routing", settings: "general", theme: "themes" })
     function pageFor(cat) { return byId[cat] ? cat : (aliases[cat] || cat) }
     function open(cat) {
         cat = pageFor(cat)
@@ -220,6 +232,12 @@ Window {
     Shortcut { sequence: "Ctrl+2"; onActivated: win.selectGroup("audio") }
     Shortcut { sequence: "Ctrl+3"; onActivated: win.selectGroup("mixer") }
     Shortcut { sequence: "Ctrl+4"; onActivated: win.selectGroup("application") }
+    Shortcut { sequence: "Ctrl+5"; onActivated: win.selectGroup("customize") }
+    // the look's history, on the Customize pages (not while typing in a box)
+    Shortcut { sequences: [StandardKey.Undo]; enabled: win.group.id === "customize" && !(win.activeFocusItem instanceof TextInput)
+               onActivated: Studio.undo() }
+    Shortcut { sequences: [StandardKey.Redo, "Ctrl+Shift+Z"]; enabled: win.group.id === "customize" && !(win.activeFocusItem instanceof TextInput)
+               onActivated: Studio.redo() }
     function stepPage(d) {     // through the pages of the selected group, wrapping
         const ids = group.items.map(it => it.id)
         const i = ids.indexOf(current)
@@ -276,9 +294,11 @@ Window {
         console.info(Theme.navLog, "slink", aboutRow.linkId, at(aboutRow))
         console.info(Theme.navLog, "settings-expanded", win.sections.filter(g => win.isOpen(g.id)).map(g => g.id).join(",") || "-")
         // controls tagged with a testId on the shown page
-        if (loader.item) walk(loader.item, (c) => {
+        const tagged = (c) => {
             if (c.testId !== undefined && c.testId.length) console.info(Theme.navLog, "scontrol", c.testId, at(c))
-        })
+        }
+        if (loader.item) walk(loader.item, tagged)
+        if (studioBar.visible) walk(studioBar, tagged)
         console.info(Theme.navLog, "settings-end")
     }
     Timer { id: reportTimer; interval: 900; running: true; onTriggered: win.report() }
@@ -288,48 +308,42 @@ Window {
         function onContentYChanged() { reportTimer.interval = 250; reportTimer.restart() }
     }
 
-    Rectangle {
+    Item {
         id: root
         anchors.fill: parent
-        gradient: Gradient {
-            GradientStop { position: 0.0; color: Theme.alpha(Theme.bgTop, Theme.windowAlpha) }
-            GradientStop { position: 1.0; color: Theme.alpha(Theme.bg, Theme.windowAlpha) }
-        }
-        Rectangle {   // one soft colour wash, drawn once
-            width: 640; height: 640; radius: 320; x: parent.width - 420; y: -380
-            gradient: Gradient { GradientStop { position: 0; color: Theme.alpha(Theme.pink, 0.30) } GradientStop { position: 1; color: Theme.alpha(Theme.pink, 0) } }
-        }
+        Background { anchors.fill: parent }
 
         // ============================== sidebar: a tree of the four groups
         Rectangle {
             id: side
-            width: 196
+            width: Theme.sidebarWidth
             anchors.top: parent.top; anchors.bottom: parent.bottom
-            color: Theme.alpha(Theme.panel, 0.82)
+            color: Theme.alpha(Theme.panel, Math.max(0.6, 0.82 * Theme.panelAlpha))
             Rectangle { anchors.right: parent.right; width: 1; height: parent.height; color: Theme.lineSoft }
 
             // title row: the app icon, "Settings", and the search button
             Item {
                 id: brand
                 x: 12; y: 12
-                width: side.width - 24; height: 26
+                width: side.width - 24; height: Math.max(26, brandText.implicitHeight)
                 Image { id: logo; source: "qrc:/assets/icons/cherry.svg"; width: 24; height: 24; sourceSize: Qt.size(48, 48)
                         anchors.verticalCenter: parent.verticalCenter }
                 Column {
+                    id: brandText
                     anchors.left: logo.right; anchors.leftMargin: 7; anchors.verticalCenter: parent.verticalCenter
                     spacing: -1
                     Text { text: "Cherry"; color: Theme.plum; font.family: Theme.display; font.pixelSize: Theme.fsTitle
-                           font.weight: Font.DemiBold }
-                    Text { text: "Voice studio"; color: Theme.roseText; font.family: Theme.font; font.pixelSize: Theme.fsTiny
-                           font.weight: Font.Medium }
+                           font.weight: Theme.wHeading }
+                    Text { text: "Voice studio"; color: Theme.roseText; font.family: Theme.labelFont; font.pixelSize: Theme.fsTiny
+                           font.weight: Theme.wMedium }
                 }
                 Rectangle {
                     id: searchBtn
                     anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter
-                    width: 24; height: 24; radius: 8
+                    width: 24; height: 24; radius: Theme.r(8)
                     color: win.searchOpen ? Theme.alpha(Theme.pink, 0.62) : (sbma.containsMouse ? Theme.raised : Theme.alpha(Theme.well, 0.8))
                     Behavior on color { ColorAnimation { duration: Theme.fast } }
-                    Image { anchors.centerIn: parent; source: "qrc:/assets/icons/search.svg"; width: 12; height: 12; sourceSize: Qt.size(24, 24) }
+                    Image { anchors.centerIn: parent; source: Theme.icon("search"); width: 12; height: 12; sourceSize: Qt.size(24, 24) }
                     MouseArea { id: sbma; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
                                 onClicked: win.searchOpen ? win.endSearch() : win.startSearch() }
                     Accessible.role: Accessible.Button
@@ -342,19 +356,19 @@ Window {
                 id: searchBox
                 anchors.top: brand.bottom; anchors.topMargin: win.searchOpen ? 8 : 0
                 x: 10; width: side.width - 20
-                height: win.searchOpen ? 26 : 0
+                height: win.searchOpen ? Math.max(26, Theme.fsSmall + 12) : 0
                 clip: true
                 Behavior on height { NumberAnimation { duration: Theme.fast; easing.type: Easing.OutCubic } }
                 Behavior on anchors.topMargin { NumberAnimation { duration: Theme.fast; easing.type: Easing.OutCubic } }
                 Rectangle {
-                    width: parent.width; height: 26; radius: 8
+                    width: parent.width; height: Math.max(26, Theme.fsSmall + 12); radius: Theme.r(8)
                     color: searchIn.activeFocus ? Theme.panel : Theme.alpha(Theme.well, 0.8)
                     border.color: searchIn.activeFocus ? Theme.hot : Theme.alpha(Theme.hot, 0)
                     TextInput {
                         id: searchIn
                         anchors.left: parent.left; anchors.leftMargin: 10; anchors.right: clear.left; anchors.rightMargin: 4
                         anchors.verticalCenter: parent.verticalCenter
-                        color: Theme.text; font.family: Theme.font; font.pixelSize: Theme.fsSmall
+                        color: Theme.text; font.family: Theme.labelFont; font.weight: Theme.wLabel; font.pixelSize: Theme.fsSmall
                         selectByMouse: true; clip: true; maximumLength: 40
                         selectionColor: Theme.pink; selectedTextColor: Theme.text
                         onTextChanged: { win.filter = text; const ids = win.visibleIds(); if (ids.length && ids.indexOf(win.current) < 0) win.current = ids[0] }
@@ -371,7 +385,7 @@ Window {
                         width: visible ? 20 : 0; height: 20; radius: 10
                         anchors.right: parent.right; anchors.rightMargin: 4; anchors.verticalCenter: parent.verticalCenter
                         color: cma.containsMouse ? Theme.raised : Theme.alpha(Theme.raised, 0)
-                        Image { anchors.centerIn: parent; source: "qrc:/assets/icons/close.svg"; width: 9; height: 9; sourceSize: Qt.size(18, 18) }
+                        Image { anchors.centerIn: parent; source: Theme.icon("close"); width: 9; height: 9; sourceSize: Qt.size(18, 18) }
                         MouseArea { id: cma; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
                                     onClicked: searchIn.text = "" }
                     }
@@ -422,8 +436,8 @@ Window {
                             Rectangle {
                                 id: grp
                                 readonly property string groupId: branch.modelData.id
-                                width: parent.width; height: 28
-                                radius: 8
+                                width: parent.width; height: Math.max(28, Theme.fsCard + 10)
+                                radius: Theme.r(8)
                                 // folded with the selected page inside: the group itself is marked
                                 color: (branch.selected && !branch.open) ? Theme.alpha(Theme.pink, 0.62)
                                      : (gma.containsMouse ? Theme.alpha(Theme.raised, 0.8) : Theme.alpha(Theme.raised, 0))
@@ -431,7 +445,7 @@ Window {
                                 Image {
                                     id: gic
                                     x: 8; anchors.verticalCenter: parent.verticalCenter
-                                    source: "qrc:/assets/icons/" + branch.modelData.icon + ".svg"
+                                    source: Theme.icon(branch.modelData.icon)
                                     width: 13; height: 13; sourceSize: Qt.size(26, 26)
                                     opacity: branch.selected ? 1 : 0.75
                                 }
@@ -441,12 +455,12 @@ Window {
                                     text: branch.modelData.title; elide: Text.ElideRight
                                     color: branch.selected ? Theme.roseText : Theme.textSoft
                                     font.family: Theme.display; font.pixelSize: Theme.fsCard
-                                    font.weight: Font.DemiBold
+                                    font.weight: Theme.wHeading
                                 }
                                 Image {   // folds and unfolds
                                     id: chev
                                     anchors.right: parent.right; anchors.rightMargin: 9; anchors.verticalCenter: parent.verticalCenter
-                                    source: "qrc:/assets/icons/chevron.svg"
+                                    source: Theme.icon("chevron")
                                     width: 10; height: 10; sourceSize: Qt.size(20, 20)
                                     rotation: branch.open ? 180 : 0
                                     opacity: gma.containsMouse ? 1 : 0.85
@@ -475,8 +489,8 @@ Window {
                                             required property var modelData
                                             readonly property string categoryId: modelData.id
                                             readonly property bool on: win.current === modelData.id
-                                            width: pages.width; height: 24
-                                            radius: 7
+                                            width: pages.width; height: Math.max(24, Theme.fsSmall + 10)
+                                            radius: Theme.r(7)
                                             color: on ? Theme.alpha(Theme.pink, 0.62) : (lma.containsMouse ? Theme.alpha(Theme.raised, 0.8) : Theme.alpha(Theme.raised, 0))
                                             Behavior on color { ColorAnimation { duration: Theme.fast } }
                                             Rectangle {   // the accent of the selected page
@@ -488,7 +502,7 @@ Window {
                                             Image {
                                                 id: lic
                                                 x: 9; anchors.verticalCenter: parent.verticalCenter
-                                                source: "qrc:/assets/icons/" + leaf.modelData.icon + ".svg"
+                                                source: Theme.icon(leaf.modelData.icon)
                                                 width: 12; height: 12; sourceSize: Qt.size(24, 24)
                                                 opacity: leaf.on ? 1 : 0.7
                                             }
@@ -497,8 +511,8 @@ Window {
                                                 anchors.verticalCenter: parent.verticalCenter
                                                 text: leaf.modelData.text; elide: Text.ElideRight
                                                 color: leaf.on ? Theme.roseText : Theme.textSoft
-                                                font.family: Theme.font; font.pixelSize: Theme.fsSmall
-                                                font.weight: leaf.on ? Font.DemiBold : Font.Normal
+                                                font.family: Theme.labelFont; font.pixelSize: Theme.fsSmall
+                                                font.weight: leaf.on ? Theme.wStrong : Theme.wLabel
                                             }
                                             MouseArea { id: lma; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
                                                         onClicked: win.current = leaf.modelData.id }
@@ -526,7 +540,7 @@ Window {
                                 leftPadding: 9; topPadding: 4; bottomPadding: 3
                                 text: sec.modelData.title
                                 color: Theme.textFaint
-                                font.family: Theme.font; font.pixelSize: Theme.fsTiny; font.weight: Font.DemiBold
+                                font.family: Theme.labelFont; font.pixelSize: Theme.fsTiny; font.weight: Theme.wStrong
                             }
                             Repeater {
                                 model: sec.modelData.items
@@ -536,14 +550,14 @@ Window {
                                     readonly property string categoryId: modelData.id
                                     readonly property bool on: win.current === modelData.id
                                     visible: { win.filter; return win.matches(modelData) }
-                                    width: sec.width; height: 24
-                                    radius: 7
+                                    width: sec.width; height: Math.max(24, Theme.fsSmall + 10)
+                                    radius: Theme.r(7)
                                     color: on ? Theme.alpha(Theme.pink, 0.62) : (rma.containsMouse ? Theme.alpha(Theme.raised, 0.8) : Theme.alpha(Theme.raised, 0))
                                     Behavior on color { ColorAnimation { duration: Theme.fast } }
                                     Image {
                                         id: ric
                                         x: 10; anchors.verticalCenter: parent.verticalCenter
-                                        source: "qrc:/assets/icons/" + res.modelData.icon + ".svg"
+                                        source: Theme.icon(res.modelData.icon)
                                         width: 12; height: 12; sourceSize: Qt.size(24, 24)
                                     }
                                     Text {
@@ -551,7 +565,7 @@ Window {
                                         anchors.verticalCenter: parent.verticalCenter
                                         text: res.modelData.text; elide: Text.ElideRight
                                         color: res.on ? Theme.roseText : Theme.textSoft
-                                        font.family: Theme.font; font.pixelSize: Theme.fsSmall; font.weight: res.on ? Font.DemiBold : Font.Normal
+                                        font.family: Theme.labelFont; font.pixelSize: Theme.fsSmall; font.weight: res.on ? Theme.wStrong : Theme.wLabel
                                     }
                                     MouseArea { id: rma; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
                                                 onClicked: win.current = res.modelData.id }
@@ -565,7 +579,7 @@ Window {
                         visible: win.searching && win.visibleIds().length === 0
                         width: navCol.width; leftPadding: 9; topPadding: 4; wrapMode: Text.WordWrap
                         text: "Nothing matches “" + win.filter + "”."
-                        color: Theme.textDim; font.family: Theme.font; font.pixelSize: Theme.fsSmall
+                        color: Theme.textDim; font.family: Theme.labelFont; font.weight: Theme.wLabel; font.pixelSize: Theme.fsSmall
                     }
                 }
             }
@@ -579,21 +593,21 @@ Window {
                     id: aboutRow
                     readonly property string linkId: "about"
                     readonly property bool on: win.current === "about"
-                    x: 8; y: 6; width: side.width - 16; height: 24; radius: 7
+                    x: 8; y: 6; width: side.width - 16; height: 24; radius: Theme.r(7)
                     color: on ? Theme.alpha(Theme.pink, 0.62) : (ama.containsMouse ? Theme.alpha(Theme.raised, 0.8) : Theme.alpha(Theme.raised, 0))
                     Behavior on color { ColorAnimation { duration: Theme.fast } }
                     Image { id: aic; x: 8; anchors.verticalCenter: parent.verticalCenter
-                            source: "qrc:/assets/icons/info.svg"; width: 13; height: 13; sourceSize: Qt.size(26, 26) }
+                            source: Theme.icon("info"); width: 13; height: 13; sourceSize: Qt.size(26, 26) }
                     Text {
                         anchors.left: aic.right; anchors.leftMargin: 8; anchors.verticalCenter: parent.verticalCenter
                         text: "About Cherry"
                         color: aboutRow.on ? Theme.roseText : Theme.textSoft
-                        font.family: Theme.font; font.pixelSize: Theme.fsSmall; font.weight: aboutRow.on ? Font.DemiBold : Font.Normal
+                        font.family: Theme.labelFont; font.pixelSize: Theme.fsSmall; font.weight: aboutRow.on ? Theme.wStrong : Theme.wLabel
                     }
                     Text {
                         anchors.right: parent.right; anchors.rightMargin: 6; anchors.verticalCenter: parent.verticalCenter
                         text: "v" + bm.version; color: Theme.textFaint
-                        font.family: Theme.font; font.pixelSize: Theme.fsTiny
+                        font.family: Theme.labelFont; font.weight: Theme.wLabel; font.pixelSize: Theme.fsTiny
                     }
                     MouseArea { id: ama; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
                                 onClicked: win.current = "about" }
@@ -606,9 +620,11 @@ Window {
         // ============================== content: the selected page
         Item {
             id: content
+            // Customize > Layout > Page width: wide windows centre the page
+            readonly property real extra: Theme.contentMaxWidth > 0 ? Math.max(0, (root.width - side.width - 24 - Theme.contentMaxWidth) / 2) : 0
             anchors.left: side.right; anchors.right: parent.right
             anchors.top: parent.top; anchors.bottom: parent.bottom
-            anchors.leftMargin: 14; anchors.rightMargin: 10; anchors.topMargin: 12; anchors.bottomMargin: 8
+            anchors.leftMargin: 14 + extra; anchors.rightMargin: 10 + extra; anchors.topMargin: 12; anchors.bottomMargin: 8
 
             Item {
                 id: pageView
@@ -619,23 +635,25 @@ Window {
                 // one compact line: group, page, what it is about (level with the sidebar's title row)
                 Item {
                     id: header
-                    width: parent.width; height: 26
+                    width: parent.width; height: Math.max(26, pageTitle.implicitHeight)
                     Text {
                         id: crumb
                         anchors.verticalCenter: parent.verticalCenter
                         text: win.group.name
-                        color: Theme.textDim; font.family: Theme.font; font.pixelSize: Theme.fsSmall + 1; font.weight: Font.DemiBold
+                        color: Theme.textDim; font.family: Theme.labelFont; font.pixelSize: Theme.fsSmall + 1; font.weight: Theme.wStrong
                     }
                     Text {
                         id: sep
                         anchors.left: crumb.right; anchors.leftMargin: 6; anchors.baseline: crumb.baseline
-                        text: "›"; color: Theme.textFaint; font.family: Theme.font; font.pixelSize: Theme.fsSmall + 1
+                        text: "›"; color: Theme.textFaint; font.family: Theme.labelFont; font.weight: Theme.wLabel; font.pixelSize: Theme.fsSmall + 1
                     }
                     Text {
                         id: pageTitle
                         anchors.left: sep.right; anchors.leftMargin: 6; anchors.baseline: crumb.baseline
                         text: (win.byId[win.shown] || {}).text || ""
-                        color: Theme.plum; font.family: Theme.display; font.pixelSize: Theme.fsTitle; font.weight: Font.DemiBold
+                        width: Math.min(implicitWidth, Math.max(40, tools.x - x - 32))
+                        elide: Text.ElideRight
+                        color: Theme.plum; font.family: Theme.display; font.pixelSize: Theme.fsTitle; font.weight: Theme.wHeading
                     }
                     Image {   // a small cherry beside the title
                         id: cherry
@@ -651,13 +669,13 @@ Window {
                         anchors.right: tools.left; anchors.rightMargin: 12; anchors.baseline: crumb.baseline
                         text: (win.byId[win.shown] || {}).sub || ""
                         elide: Text.ElideRight
-                        color: Theme.textDim; font.family: Theme.font; font.pixelSize: Theme.fsSmall
+                        color: Theme.textDim; font.family: Theme.labelFont; font.weight: Theme.wLabel; font.pixelSize: Theme.fsSmall
                     }
                     Row {   // engine status and the profile, small, on the right
                         id: tools
                         anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter
                         spacing: 6
-                        IconButton { visible: bm.needsRestart; icon: "qrc:/assets/icons/refresh.svg"; text: "Apply names"; height: 24
+                        IconButton { visible: bm.needsRestart; icon: Theme.icon("refresh"); text: "Apply names"; height: 24
                                      tip: "Restart the engine so renamed devices appear"; onClicked: bm.restartEngine()
                                      anchors.verticalCenter: parent.verticalCenter }
                         Rectangle {
@@ -677,7 +695,7 @@ Window {
                                 text: bm.engineState !== "running" ? bm.engineState
                                       : (bm.sampleRate / 1000).toFixed(bm.sampleRate % 1000 ? 1 : 0) + " kHz · " + bm.latencyMs.toFixed(1)
                                         + " ms · DSP " + (bm.dspLoad * 100).toFixed(1) + "%"
-                                color: Theme.textSoft; font.family: Theme.font; font.pixelSize: Theme.fsTiny; font.weight: Font.Medium
+                                color: Theme.textSoft; font.family: Theme.labelFont; font.pixelSize: Theme.fsTiny; font.weight: Theme.wMedium
                             }
                         }
                         ProfileMenu { compact: true; anchors.verticalCenter: parent.verticalCenter }
@@ -689,7 +707,8 @@ Window {
                     id: pane
                     anchors.left: parent.left; anchors.right: parent.right
                     anchors.top: header.bottom; anchors.topMargin: 8
-                    anchors.bottom: parent.bottom; anchors.bottomMargin: micBar.visible ? micBar.height + 10 : 0
+                    anchors.bottom: parent.bottom
+                    anchors.bottomMargin: (micBar.visible ? micBar.height + 10 : 0) + (studioBar.visible ? studioBar.height + 10 : 0)
                     Loader {
                         id: loader
                         anchors.fill: parent
@@ -725,6 +744,15 @@ Window {
             }
 
             // ---- live microphone bar, on the pages about sound (Microphone > Live microphone bar turns it off)
+            // ---- Apply / Reset / Undo / Redo for the look: on the Customize pages,
+            // and anywhere while there are changes that are only a preview
+            StudioBar {
+                id: studioBar
+                visible: win.group.id === "customize" || Studio.dirty
+                anchors.left: parent.left; anchors.right: parent.right
+                anchors.bottom: micBar.visible ? micBar.top : parent.bottom
+                anchors.bottomMargin: micBar.visible ? 10 : 0
+            }
             MicBar {
                 id: micBar
                 visible: bm.prefs.micBar && (win.group.id === "audio" || win.group.id === "mixer" || win.shown === "overview")
@@ -762,6 +790,6 @@ Window {
         }
 
         Toast { anchors.horizontalCenter: content.horizontalCenter
-                restMargin: micBar.visible ? micBar.height + 30 : 24 }
+                restMargin: (micBar.visible ? micBar.height + 30 : 24) + (studioBar.visible ? studioBar.height + 8 : 0) }
     }
 }

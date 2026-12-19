@@ -24,19 +24,24 @@ Item {
     }
     Rectangle { anchors.fill: parent; radius: height / 2; color: Theme.trackBg }
     Rectangle {
+        id: fill
         width: parent.width * m.drawn; height: parent.height; radius: height / 2
         visible: width > 0.5
-        gradient: Gradient {
+        readonly property color topColor: m.value >= m.clipAt ? Theme.meterClip : Theme.meterHigh
+        color: topColor
+        gradient: Theme.meterGradient ? grad : null
+        Gradient {
+            id: grad
             orientation: Gradient.Horizontal
-            GradientStop { position: 0; color: Theme.baby }
-            GradientStop { position: 0.5; color: Theme.pink }
-            GradientStop { position: 1; color: m.value >= m.clipAt ? Theme.rose : Theme.hot }
+            GradientStop { position: 0; color: Theme.meterLow }
+            GradientStop { position: 0.5; color: Theme.meterMid }
+            GradientStop { position: 1; color: fill.topColor }
         }
     }
     Rectangle {
         visible: m.peak > 0.01
         x: Math.max(1, Math.min(parent.width - 3, parent.width * m.peak - 1)); width: 2
-        height: Math.max(2, parent.height - 2); y: 1; radius: 1
-        color: m.peak >= m.clipAt ? Theme.rose : Theme.alpha(Theme.roseText, 0.6)
+        height: Math.max(2, parent.height - 2); y: 1; radius: Theme.r(1)
+        color: m.peak >= m.clipAt ? Theme.meterClip : Theme.alpha(Theme.roseText, 0.6)
     }
 }

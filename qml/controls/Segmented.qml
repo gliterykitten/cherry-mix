@@ -7,7 +7,7 @@ Rectangle {
     id: seg
     property var model: []
     property string current: ""
-    property int itemHeight: 22
+    property int itemHeight: Theme.ctl(22)
     signal picked(string id)
     implicitWidth: row.implicitWidth + 6
     implicitHeight: itemHeight + 6
@@ -23,7 +23,7 @@ Rectangle {
                 readonly property bool on: modelData.id === seg.current
                 width: Math.max(seg.itemHeight + 8, lbl.implicitWidth + (ic.visible ? 22 : 0) + 22)
                 height: seg.itemHeight; radius: height / 2
-                color: on ? Theme.panel : (ma.containsMouse ? Theme.alpha(Theme.panel, 0.55) : Theme.alpha(Theme.panel, 0))
+                color: on ? Theme.panel : (ma.pressed ? Theme.pressed : (ma.containsMouse ? Theme.alpha(Theme.panel, 0.55) : Theme.alpha(Theme.panel, 0)))
                 border.color: on ? Theme.alpha(Theme.hot, 0.55) : Theme.alpha(Theme.hot, 0)
                 Behavior on color { ColorAnimation { duration: Theme.fast } }
                 Row {
@@ -34,7 +34,7 @@ Rectangle {
                             opacity: on ? 1 : 0.65 }
                     Text { id: lbl; text: modelData.text || ""; visible: text.length > 0
                            color: on ? Theme.roseText : Theme.textDim
-                           font.family: Theme.font; font.pixelSize: Theme.fsTiny; font.weight: Font.DemiBold
+                           font.family: Theme.buttonFont; font.pixelSize: Theme.fsButton; font.weight: Theme.wButton
                            anchors.verticalCenter: parent.verticalCenter }
                 }
                 MouseArea { id: ma; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor

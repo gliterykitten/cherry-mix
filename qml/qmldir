@@ -11,3 +11,4 @@ ModuleGrid 1.0 ModuleGrid.qml
 AppRouting 1.0 AppRouting.qml
 VoiceChainCard 1.0 VoiceChainCard.qml
 Toast 1.0 Toast.qml
+Background 1.0 Background.qml

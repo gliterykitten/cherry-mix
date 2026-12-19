@@ -23,10 +23,10 @@ Page {
             x: 28; anchors.verticalCenter: parent.verticalCenter
             width: parent.width - (branch.visible ? branch.width + 40 : 56)
             spacing: 8
-            Text { text: "Hello, and welcome to Cherry"; color: Theme.plum; font.family: Theme.display; font.pixelSize: Theme.fsPage; font.weight: Font.DemiBold }
+            Text { text: "Hello, and welcome to Cherry"; color: Theme.plum; font.family: Theme.display; font.pixelSize: Theme.fsPage; font.weight: Theme.wHeading }
             Text { width: parent.width; wrapMode: Text.WordWrap; lineHeight: 1.15
                    text: "Your PipeWire studio: mix your apps, make your microphone sound clean and natural, and send it to Discord and OBS. Everything here changes the sound straight away."
-                   color: Theme.textSoft; font.family: Theme.font; font.pixelSize: Theme.fs }
+                   color: Theme.textSoft; font.family: Theme.font; font.weight: Theme.wBody; font.pixelSize: Theme.fs }
         }
         Image {
             id: branch
@@ -41,7 +41,7 @@ Page {
     Card {
         width: page.innerWidth
         title: "Quick start"; subtitle: "Three steps to a nicer voice"
-        icon: "qrc:/assets/icons/cherry-line.svg"
+        icon: Theme.icon("cherry-line")
         component Step: Rectangle {
             id: st
             property int n
@@ -50,27 +50,27 @@ Page {
             property string action
             property string target
             width: parent.width; height: Math.max(64, stc.implicitHeight + 22)
-            radius: 14
+            radius: Theme.r(14)
             color: Theme.alpha(Theme.baby, 0.6); border.color: Theme.lineSoft
             Rectangle {
                 id: num
                 x: 14; anchors.verticalCenter: parent.verticalCenter
                 width: 28; height: 28; radius: 14
                 color: Theme.pink
-                Text { anchors.centerIn: parent; text: st.n; color: Theme.roseText; font.family: Theme.display; font.pixelSize: Theme.fsCard; font.weight: Font.DemiBold }
+                Text { anchors.centerIn: parent; text: st.n; color: Theme.roseText; font.family: Theme.display; font.pixelSize: Theme.fsCard; font.weight: Theme.wHeading }
             }
             Column {
                 id: stc
                 anchors.left: num.right; anchors.leftMargin: 14; anchors.right: go.left; anchors.rightMargin: 14
                 anchors.verticalCenter: parent.verticalCenter
                 spacing: 2
-                Text { text: st.title; color: Theme.text; font.family: Theme.font; font.pixelSize: Theme.fs; font.weight: Font.DemiBold }
+                Text { text: st.title; color: Theme.text; font.family: Theme.font; font.pixelSize: Theme.fs; font.weight: Theme.wStrong }
                 Text { width: parent.width; text: st.body; wrapMode: Text.WordWrap; color: Theme.textDim
-                       font.family: Theme.font; font.pixelSize: Theme.fsSmall }
+                       font.family: Theme.labelFont; font.weight: Theme.wLabel; font.pixelSize: Theme.fsSmall }
             }
             IconButton { id: go; anchors.right: parent.right; anchors.rightMargin: 12; anchors.verticalCenter: parent.verticalCenter
                          readonly property string testId: "go-" + st.target
-                         text: st.action; icon: "qrc:/assets/icons/right.svg"; iconSize: 12
+                         text: st.action; icon: Theme.icon("right"); iconSize: 12
                          onClicked: page.navigate(st.target) }
         }
         Step { n: 1; title: "Pick your microphone"; action: "Microphone"; target: "microphone"
@@ -83,13 +83,13 @@ Page {
 
     Card {
         width: page.innerWidth
-        title: "Tips"; icon: "qrc:/assets/icons/sparkle.svg"
+        title: "Tips"; icon: Theme.icon("sparkle")
         SettingRow { title: "Move around with the keyboard"; description: "Ctrl+1 to Ctrl+4 pick a group, Ctrl+Page Up/Down its pages, Ctrl+F searches every page and Ctrl+, opens General." }
         SettingRow { title: "Precise volume changes"; description: "Hold Shift while dragging a bar for finer steps, or use the mouse wheel. Slider Customization changes how they feel." }
         SettingRow {
             divider: false
             title: "Where Cherry opens"; description: "Cherry starts on this page. General > Open on can start it on another page, or the one you used last."
-            IconButton { readonly property string testId: "go-general"; text: "Open on…"; icon: "qrc:/assets/icons/gear.svg"; onClicked: page.navigate("general") }
+            IconButton { readonly property string testId: "go-general"; text: "Open on…"; icon: Theme.icon("gear"); onClicked: page.navigate("general") }
         }
     }
 }

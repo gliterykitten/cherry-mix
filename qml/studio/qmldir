@@ -1,0 +1,9 @@
+TextField 1.0 TextField.qml
+TokenSlider 1.0 TokenSlider.qml
+TokenChoice 1.0 TokenChoice.qml
+TokenSwitch 1.0 TokenSwitch.qml
+FilePick 1.0 FilePick.qml
+ColorField 1.0 ColorField.qml
+FontField 1.0 FontField.qml
+Preview 1.0 Preview.qml
+StudioBar 1.0 StudioBar.qml

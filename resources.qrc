@@ -5,6 +5,7 @@
   <file>qml/ModuleCard.qml</file>
   <file>qml/ProfileMenu.qml</file>
   <file>qml/Theme.qml</file>
+  <file>qml/Background.qml</file>
   <file>qml/Welcome.qml</file>
   <file>qml/qmldir</file>
   <file>qml/MicBar.qml</file>
@@ -27,6 +28,16 @@
   <file>qml/controls/Page.qml</file>
   <file>qml/controls/Tag.qml</file>
   <file>assets/icons/home.svg</file>
+  <file>assets/icons/pencil.svg</file>
+  <file>assets/icons/copy.svg</file>
+  <file>assets/icons/upload.svg</file>
+  <file>assets/icons/download.svg</file>
+  <file>assets/icons/drop.svg</file>
+  <file>assets/icons/layout.svg</file>
+  <file>assets/icons/image.svg</file>
+  <file>assets/icons/type.svg</file>
+  <file>assets/icons/redo.svg</file>
+  <file>assets/icons/undo.svg</file>
   <file>assets/icons/sliders.svg</file>
   <file>assets/icons/shield.svg</file>
   <file>assets/icons/eq.svg</file>
@@ -71,8 +82,6 @@
   <file>qml/controls/SmoothWheel.qml</file>
   <file>qml/settings/WelcomeSettings.qml</file>
   <file>qml/settings/GeneralSettings.qml</file>
-  <file>qml/settings/AppearanceSettings.qml</file>
-  <file>qml/settings/ThemeSettings.qml</file>
   <file>qml/settings/MicrophoneSettings.qml</file>
   <file>qml/settings/ProcessingSettings.qml</file>
   <file>qml/settings/ChannelsSettings.qml</file>
@@ -82,6 +91,24 @@
   <file>qml/settings/NotificationSettings.qml</file>
   <file>qml/settings/AboutSettings.qml</file>
   <file>qml/settings/NameField.qml</file>
+  <file>qml/studio/qmldir</file>
+  <file>qml/studio/TextField.qml</file>
+  <file>qml/studio/TokenSlider.qml</file>
+  <file>qml/studio/TokenChoice.qml</file>
+  <file>qml/studio/TokenSwitch.qml</file>
+  <file>qml/studio/FilePick.qml</file>
+  <file>qml/studio/ColorField.qml</file>
+  <file>qml/studio/FontField.qml</file>
+  <file>qml/studio/Preview.qml</file>
+  <file>qml/studio/StudioBar.qml</file>
+  <file>qml/customize/TypographyPage.qml</file>
+  <file>qml/customize/ColorsPage.qml</file>
+  <file>qml/customize/ThemesPage.qml</file>
+  <file>qml/customize/BackgroundsPage.qml</file>
+  <file>qml/customize/AppearancePage.qml</file>
+  <file>qml/customize/LayoutPage.qml</file>
+  <file>qml/customize/EffectsPage.qml</file>
+  <file>qml/customize/PresetsPage.qml</file>
   <file>assets/icons/palette.svg</file>
   <file>assets/icons/brush.svg</file>
   <file>assets/icons/bell.svg</file>

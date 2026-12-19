@@ -2,6 +2,17 @@
 
 New versions of Cherry are listed here. Versions follow [Semantic Versioning](https://semver.org/).
 
+## [1.2.0] - 2026-12-19
+
+- **Customize.** A new group in the sidebar for everything about how Cherry looks. Changes show up live, the bar at the bottom has Undo, Redo, Reset and Restore defaults, and nothing is kept until you click Apply.
+- **Typography.** Pick a font, size and weight for body text, headings, buttons and labels, from your system or from a font file you add.
+- **Colors.** Every colour in the window, including slider fills, meters, focus rings and the faded look of switched-off settings. A readability check warns when text gets hard to read.
+- **Themes.** Cherry Blush, Cream, Rose and a new Cherry Dark, plus your own. Save, rename, duplicate, delete, switch between light and dark, and share a theme as one file.
+- **Backgrounds.** A solid colour, a gradient or your own picture, with fit, position, opacity, blur and a layer that keeps text readable.
+- **UI Appearance, Layout and Effects.** Corner roundness, borders, shadows, spacing, control sizes, button and slider styles, sidebar and card widths, transparency and animations.
+- **Presets** for a quick start: Compact, Roomy, Large text, Sharp, Soft, Minimal and Calm.
+- The profile menu's background shows properly again, and the mic bar's buttons no longer run past its edge.
+
 ## [1.1.0] - 2026-12-19
 
 - **Cherry Microphone is your default input.** Cherry makes its processed mic the system's default input, so Discord, OBS, browsers and games use your clean voice without picking a device. WirePlumber keeps the choice across reboots, and apps go back to your real mic while Cherry isn't running. Cherry's own Microphone channel keeps listening to your real mic, so it never records itself. Turn it off under Audio → Audio Devices.

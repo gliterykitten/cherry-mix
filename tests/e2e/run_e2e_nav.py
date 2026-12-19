@@ -3,8 +3,8 @@
 """Navigation, end to end: the real Cherry window in a virtual X display (Xvfb),
 driven with real mouse clicks and key presses (xdotool).
 
-Cherry is one window. Its sidebar lists four groups (General, Audio, Mixer,
-Application), each open with its pages under it, and it opens on General ->
+Cherry is one window. Its sidebar lists five groups (General, Customize,
+Audio, Mixer, Application), each open with its pages under it, and it opens on General ->
 Welcome. Each group is clicked: it must be marked and the right side must show
 one of its pages; then every page is clicked and checked. Then: a group
 reopening on the page last used in it, folding and unfolding a group (the
@@ -33,12 +33,16 @@ from pathlib import Path
 FAILS = []
 # page -> what it shows
 CATEGORIES = {"welcome": "WelcomeSettings", "overview": "HomePage", "general": "GeneralSettings",
-              "appearance": "AppearanceSettings", "theme": "ThemeSettings", "devices": "DevicesPage",
+              "typography": "TypographyPage", "colors": "ColorsPage", "themes": "ThemesPage",
+              "backgrounds": "BackgroundsPage", "appearance": "AppearancePage", "layout": "LayoutPage",
+              "visual-effects": "EffectsPage", "presets": "PresetsPage", "devices": "DevicesPage",
               "microphone": "MicrophoneSettings", "processing": "ProcessingSettings", "noise": "NoisePage",
               "equalizer": "EqPage", "effects": "EffectsPage", "mixer": "MixerPage", "channels": "ChannelsSettings",
               "outputs": "OutputsSettings", "routing": "RoutingPage", "sliders": "SliderSettings",
               "performance": "PerformanceSettings", "notifications": "NotificationSettings", "about": "AboutSettings"}
-GROUPS = {"general": ["welcome", "overview", "general", "appearance", "theme"],
+GROUPS = {"general": ["welcome", "overview", "general"],
+          "customize": ["typography", "colors", "themes", "backgrounds", "appearance", "layout",
+                        "visual-effects", "presets"],
           "audio": ["devices", "microphone", "processing", "noise", "equalizer", "effects"],
           "mixer": ["mixer", "channels", "outputs", "routing", "sliders"],
           "application": ["performance", "notifications", "about"]}
@@ -82,7 +86,7 @@ class App:
 
     def _read(self):
         for line in self.p.stdout:
-            m = re.search(r"\bsettings-shown (\w+) (\w*) (\w*) (\d+)ms", line)
+            m = re.search(r"\bsettings-shown ([\w-]+) (\w*) (\w*) (\d+)ms", line)
             if m:
                 self.sshown.append((m.group(1), m.group(2), m.group(3), int(m.group(4))))
                 continue
@@ -92,7 +96,7 @@ class App:
                              "controls": {}, "links": {}, "group": None, "shown": None, "list": None, "view": None,
                              "expanded": None}
                 continue
-            m = re.search(r"\bsettings-frame (\w+) (\d+)ms", line)
+            m = re.search(r"\bsettings-frame ([\w-]+) (\d+)ms", line)
             if m:
                 self.sframes.append(int(m.group(2)))
                 continue
@@ -102,7 +106,7 @@ class App:
                     self.snap, self._cur = self._cur, None
                     self.snapn += 1
                     continue
-                m = re.search(r"\bsettings-group (\w+) (\w*)", line)
+                m = re.search(r"\bsettings-group (\w+) ([\w-]*)", line)
                 if m:
                     self._cur["group"], self._cur["shown"] = m.group(1), m.group(2)
                     continue
@@ -122,7 +126,7 @@ class App:
             if re.search(r"\bnav-begin\b", line):
                 self._nav = ({}, {})
                 continue
-            m = re.search(r"\bitem (\w+) (-?\d+) (-?\d+)", line)
+            m = re.search(r"\bitem ([\w-]+) (-?\d+) (-?\d+)", line)
             if m:
                 (self._nav[0] if self._nav else self.items)[m.group(1)] = (int(m.group(2)), int(m.group(3)))
                 continue
@@ -136,7 +140,7 @@ class App:
                 self.nexpanded, self._nav = m.group(1), None
                 self.navn += 1
                 continue
-            m = re.search(r"\bshown (\w+) (\w*)", line)
+            m = re.search(r"\bshown ([\w-]+) (\w*)", line)
             if m:
                 self.shown.append((m.group(1), m.group(2)))
                 continue
@@ -220,7 +224,7 @@ def only_group(snap, group, label, folded=()):
           f"{label}: the sidebar marks {group} and a {group} page is shown ({snap['group']}, {snap['shown']})")
     gy = {g: xy[1] for g, xy in snap["groups"].items()}
     order = sorted(gy, key=gy.get)
-    check(order == list(GROUPS), f"{label}: the sidebar lists the four groups in order ({order})")
+    check(order == list(GROUPS), f"{label}: the sidebar lists the groups in order ({order})")
     for g in opened:
         nxt = order.index(g) + 1
         below = gy[order[nxt]] if nxt < len(order) else 10 ** 6
@@ -249,11 +253,39 @@ def click_control(app, sw, display, cid, key, want):
     check(bool(got), f"clicking '{cid}' stores {key} = {want} (state.json: {ui_prefs(app).get(key, '<default>')})")
 
 
+def look(app):
+    try:
+        return json.loads((app.work / "config" / "bunnymix" / "look.json").read_text())
+    except (OSError, ValueError):
+        return {}
+
+
+def studio_click(app, sw, display, cid):
+    controls = app.snap.get("controls", {})
+    if cid not in controls:
+        check(False, f"control '{cid}' is on screen ({sorted(controls)})")
+        return
+    # the Studio bar sits under the page and never scrolls
+    click(sw, display, controls[cid] if cid.startswith("studio-") else scroll_to(app, sw, display, "controls", cid))
+    time.sleep(0.4)
+    fresh(app, app.snapn, timeout=2)
+
+
 def controls_work(app, sw, display):
     """Real clicks on settings controls change the stored app settings."""
-    open_category(app, sw, display, "theme")
-    click_control(app, sw, display, "theme-sakura", "theme", "sakura")
-    click_control(app, sw, display, "theme-blush", "theme", "<default>")
+    # Customize > Themes: a picked theme is only a preview until Apply
+    open_category(app, sw, display, "themes")
+    studio_click(app, sw, display, "theme-cherry-dark")
+    check(look(app).get("theme", "cherry-blush") == "cherry-blush", "picking Cherry Dark writes nothing before Apply")
+    studio_click(app, sw, display, "studio-apply")
+    check(bool(wait_for(lambda: look(app).get("theme") == "cherry-dark", 4)),
+          f"Apply stores the theme (look.json: {look(app).get('theme')})")
+    studio_click(app, sw, display, "theme-cherry-rose")
+    studio_click(app, sw, display, "studio-reset")
+    studio_click(app, sw, display, "studio-defaults")
+    studio_click(app, sw, display, "studio-apply")
+    check(bool(wait_for(lambda: look(app).get("theme") == "cherry-blush", 4)),
+          f"Restore defaults + Apply goes back to Cherry Blush (look.json: {look(app).get('theme')})")
     open_category(app, sw, display, "notifications")
     click_control(app, sw, display, "notifyApps", "notifyApps", "false")
     click_control(app, sw, display, "notifyApps", "notifyApps", "<default>")
@@ -336,7 +368,7 @@ def search(app, sw, display, label):
               f"{label}: the result opens Outputs in Mixer ({snap and (snap['shown'], snap['group'])})")
     r = app.snapn
     xdo("key", "Escape", display=display)       # ends the search, keeps the window open
-    snap = fresh(app, r, lambda s: len(s["groups"]) == 4)
+    snap = fresh(app, r, lambda s: len(s["groups"]) == len(GROUPS))
     check(bool(snap) and snap["shown"] == "outputs", f"{label}: Escape ends the search, back to the tree on Outputs")
     if snap:
         only_group(snap, "mixer", f"{label} after search")
@@ -360,8 +392,8 @@ def tree_through(app, sw, display, label, controls=False):
     first = wait_for(lambda: app.sshown and app.sshown[0], 6)
     check(bool(first) and first[:3] == ("welcome", "WelcomeSettings", "general"),
           f"{label}: Cherry opens on General -> Welcome ({first and first[:3]})")
-    snap = wait_for(lambda: len(app.snap.get("groups", {})) == 4 and app.snap, 6)
-    check(bool(snap), f"{label}: the sidebar lists the four groups ({sorted(app.snap.get('groups', {}))})")
+    snap = wait_for(lambda: len(app.snap.get("groups", {})) == len(GROUPS) and app.snap, 6)
+    check(bool(snap), f"{label}: the sidebar lists every group ({sorted(app.snap.get('groups', {}))})")
     if not snap:
         return
     only_group(snap, "general", f"{label} on open")

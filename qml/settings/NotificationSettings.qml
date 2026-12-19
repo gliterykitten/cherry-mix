@@ -16,7 +16,7 @@ Page {
 
     Card {
         width: page.innerWidth
-        title: "Show a message when…"; icon: "qrc:/assets/icons/bell.svg"
+        title: "Show a message when…"; icon: Theme.icon("bell")
         Kind { key: "notifyProfiles"; title: "Profiles change"; description: "Saved, loaded or deleted a profile, or reset the mix." }
         Kind { key: "notifyPresets"; title: "A voice preset is applied"; description: "Natural, Broadcast, Noisy room or Bypass." }
         Kind { key: "notifyApps"; title: "An app is moved"; description: "After moving an app in Audio Routing." }
@@ -26,7 +26,7 @@ Page {
 
     Card {
         width: page.innerWidth
-        title: "Messages"; icon: "qrc:/assets/icons/sparkle.svg"
+        title: "Messages"; icon: Theme.icon("sparkle")
         SettingRow {
             title: "Show for"; description: "How long a message stays before it slides away."
             Segmented { model: [ { id: "short", text: "Short · 1.6 s" }, { id: "normal", text: "Normal · 2.6 s" }, { id: "long", text: "Long · 5 s" } ]
@@ -35,7 +35,7 @@ Page {
         SettingRow {
             divider: false
             title: "Try it"; description: "Shows a sample message with these settings."
-            IconButton { text: "Show a sample"; icon: "qrc:/assets/icons/bell.svg"; onClicked: bm.testNotification() }
+            IconButton { text: "Show a sample"; icon: Theme.icon("bell"); onClicked: bm.testNotification() }
         }
     }
 }

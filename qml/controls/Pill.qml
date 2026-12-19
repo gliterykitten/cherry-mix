@@ -10,14 +10,14 @@ Rectangle {
     property bool checkable: true
     property color accent: Theme.pink        // fill when checked
     property color textOn: Theme.onAccent
-    property int fontSize: Theme.fsTiny
+    property int fontSize: Theme.fsButton
     property string tip: ""
     signal clicked()
 
-    implicitWidth: Math.max(28, label.implicitWidth + 18)
-    implicitHeight: 24
+    implicitWidth: Math.max(Theme.ctl(28), label.implicitWidth + 18)
+    implicitHeight: Theme.ctl(24)
     radius: height / 2
-    color: checked ? accent : (ma.containsMouse ? Theme.raised : Theme.panel)
+    color: checked ? accent : (ma.pressed ? Theme.pressed : (ma.containsMouse ? Theme.raised : Theme.buttonBg))
     border.color: checked ? Qt.darker(accent, 1.12) : (ma.containsMouse ? Theme.alpha(Theme.hot, 0.45) : Theme.line)
     scale: ma.pressed ? 0.95 : 1
     Behavior on color { ColorAnimation { duration: Theme.fast } }
@@ -28,7 +28,7 @@ Rectangle {
         anchors.centerIn: parent
         text: p.text
         color: p.checked ? p.textOn : Theme.textSoft
-        font.family: Theme.font; font.pixelSize: p.fontSize; font.weight: Font.DemiBold
+        font.family: Theme.buttonFont; font.pixelSize: p.fontSize; font.weight: Theme.wButton
         font.letterSpacing: 0.4
     }
     MouseArea {

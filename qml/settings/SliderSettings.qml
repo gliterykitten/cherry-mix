@@ -13,7 +13,7 @@ Page {
     Card {
         width: page.innerWidth
         title: "Try it"; subtitle: "This bar is the real volume of “" + (page.s.label || "") + "”: changes are heard straight away"
-        icon: "qrc:/assets/icons/mic.svg"
+        icon: Theme.icon("mic")
         HSlider {
             width: parent.width
             name: "Slider settings preview: microphone volume"
@@ -24,17 +24,16 @@ Page {
             width: parent.width; wrapMode: Text.WordWrap
             text: "Drag anywhere on the bar. " + (Theme.doubleClickReset ? "Double-click puts it back to 0 dB. " : "")
                   + "Shift-drag is " + Theme.fineFactor + "× finer; the wheel and arrow keys move it " + (Theme.wheelStep * 100).toFixed(1) + " % a step."
-            color: Theme.textDim; font.family: Theme.font; font.pixelSize: Theme.fsSmall
+            color: Theme.textDim; font.family: Theme.labelFont; font.weight: Theme.wLabel; font.pixelSize: Theme.fsSmall
         }
     }
 
     Card {
         width: page.innerWidth
-        title: "Look"; icon: "qrc:/assets/icons/brush.svg"
+        title: "Look"; icon: Theme.icon("brush")
         SettingRow {
-            title: "Bar thickness"; description: "How thick the bars are at rest. They grow a little under the pointer."
-            Segmented { model: [ { id: "slim", text: "Slim" }, { id: "regular", text: "Regular" }, { id: "bold", text: "Bold" } ]
-                        current: bm.prefs.sliderSize; onPicked: (id) => bm.setPref("sliderSize", id) }
+            title: "Thickness and colours"; description: "Bar thickness, fill style and colours are part of your look."
+            IconButton { text: "UI Appearance"; icon: Theme.icon("tune"); onClicked: page.navigate("appearance") }
         }
         SettingRow {
             divider: false
@@ -45,7 +44,7 @@ Page {
 
     Card {
         width: page.innerWidth
-        title: "Feel"; icon: "qrc:/assets/icons/tune.svg"
+        title: "Feel"; icon: Theme.icon("tune")
         SettingRow {
             title: "Wheel and arrow-key step"; description: "How far one notch of the mouse wheel or one arrow key moves a bar."
             Segmented { model: [ { id: "fine", text: "Fine · 0.5 %" }, { id: "normal", text: "Normal · 1 %" }, { id: "coarse", text: "Coarse · 2 %" } ]

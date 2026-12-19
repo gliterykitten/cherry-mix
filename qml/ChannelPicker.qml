@@ -16,8 +16,8 @@ Row {
         for (let i = 0; i < n; ++i) out.push({ id: String(i), text: bm.strip(i).label })
         return out
     }
-    Text { text: cp.label; color: Theme.textDim; font.family: Theme.font; font.pixelSize: Theme.fsSmall
-           font.weight: Font.DemiBold; anchors.verticalCenter: parent.verticalCenter }
+    Text { text: cp.label; color: Theme.textDim; font.family: Theme.labelFont; font.pixelSize: Theme.fsSmall
+           font.weight: Theme.wStrong; anchors.verticalCenter: parent.verticalCenter }
     Segmented {
         model: cp.items
         current: String(bm.selectedStrip)

@@ -31,9 +31,9 @@ Rectangle {
             width: parent.width; height: 28
             Rectangle {
                 id: tile
-                width: 28; height: 28; radius: 8
+                width: 28; height: 28; radius: Theme.r(8)
                 color: Theme.alpha(card.accent, 0.6)
-                Image { anchors.centerIn: parent; source: card.hw ? "qrc:/assets/icons/mic.svg" : "qrc:/assets/icons/app.svg"
+                Image { anchors.centerIn: parent; source: card.hw ? Theme.icon("mic") : Theme.icon("app")
                         width: 15; height: 15; sourceSize: Qt.size(30, 30) }
             }
             Column {
@@ -42,7 +42,7 @@ Rectangle {
                 TextInput {
                     width: parent.width
                     text: card.s.label
-                    color: Theme.text; font.family: Theme.font; font.pixelSize: Theme.fs + 1; font.weight: Font.DemiBold
+                    color: Theme.text; font.family: Theme.font; font.pixelSize: Theme.fs + 1; font.weight: Theme.wStrong
                     clip: true; selectByMouse: true; maximumLength: 24
                     selectionColor: Theme.pink; selectedTextColor: Theme.text
                     onEditingFinished: bm.setStripLabel(card.si, text)
@@ -52,7 +52,7 @@ Rectangle {
                     text: card.hw ? "Hardware input " + (card.si + 1)
                                   : "Apps play into “Cherry " + card.s.label + "”"
                     color: card.hw ? Theme.roseText : Theme.lilacText
-                    font.family: Theme.font; font.pixelSize: Theme.fsTiny; font.weight: Font.DemiBold
+                    font.family: Theme.labelFont; font.pixelSize: Theme.fsTiny; font.weight: Theme.wStrong
                 }
             }
             Row {
@@ -85,8 +85,8 @@ Rectangle {
         }
         Item {
             width: parent.width; height: 28
-            Text { id: vl; text: "Volume"; width: 58; color: Theme.textDim; font.family: Theme.font; font.pixelSize: Theme.fsSmall
-                   font.weight: Font.DemiBold; anchors.verticalCenter: parent.verticalCenter }
+            Text { id: vl; text: "Volume"; width: Math.max(58, Math.round(Theme.fsSmall * 4.6)); color: Theme.textDim; font.family: Theme.labelFont; font.pixelSize: Theme.fsSmall
+                   font.weight: Theme.wStrong; anchors.verticalCenter: parent.verticalCenter }
             HSlider {
                 anchors.left: vl.right; anchors.right: parent.right
                 anchors.verticalCenter: parent.verticalCenter
@@ -98,8 +98,8 @@ Rectangle {
         }
         Item {
             width: parent.width; height: 28
-            Text { id: bl; text: "Balance"; width: 58; color: Theme.textDim; font.family: Theme.font; font.pixelSize: Theme.fsSmall
-                   font.weight: Font.DemiBold; anchors.verticalCenter: parent.verticalCenter }
+            Text { id: bl; text: "Balance"; width: Math.max(58, Math.round(Theme.fsSmall * 4.6)); color: Theme.textDim; font.family: Theme.labelFont; font.pixelSize: Theme.fsSmall
+                   font.weight: Theme.wStrong; anchors.verticalCenter: parent.verticalCenter }
             HSlider {
                 anchors.left: bl.right; anchors.right: parent.right
                 anchors.verticalCenter: parent.verticalCenter
@@ -112,8 +112,8 @@ Rectangle {
         // ---- routing
         Item {
             width: parent.width; height: 26
-            Text { id: rl; text: "Send to"; width: 58; color: Theme.textDim; font.family: Theme.font; font.pixelSize: Theme.fsSmall
-                   font.weight: Font.DemiBold; anchors.verticalCenter: parent.verticalCenter }
+            Text { id: rl; text: "Send to"; width: Math.max(58, Math.round(Theme.fsSmall * 4.6)); color: Theme.textDim; font.family: Theme.labelFont; font.pixelSize: Theme.fsSmall
+                   font.weight: Theme.wStrong; anchors.verticalCenter: parent.verticalCenter }
             Row {
                 anchors.left: rl.right; anchors.verticalCenter: parent.verticalCenter
                 spacing: 5
@@ -138,11 +138,11 @@ Rectangle {
                 Row {
                     id: fxRow
                     anchors.centerIn: parent; spacing: 6
-                    Image { source: "qrc:/assets/icons/sparkle.svg"; width: 12; height: 12; sourceSize: Qt.size(24, 24)
+                    Image { source: Theme.icon("sparkle"); width: 12; height: 12; sourceSize: Qt.size(24, 24)
                             anchors.verticalCenter: parent.verticalCenter }
                     Text { text: card.s.activeModules > 0 ? card.s.activeModules + " effects" : "No effects"
                            color: card.s.activeModules > 0 ? Theme.roseText : Theme.textDim
-                           font.family: Theme.font; font.pixelSize: Theme.fsTiny; font.weight: Font.DemiBold
+                           font.family: Theme.labelFont; font.pixelSize: Theme.fsTiny; font.weight: Theme.wStrong
                            anchors.verticalCenter: parent.verticalCenter }
                 }
                 MouseArea { id: fx; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor

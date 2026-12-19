@@ -55,6 +55,8 @@ Cherry doesn't add any buffering of its own, so your desktop audio reaches your 
 | ![Audio Mixer page](docs/screenshots/mixer.png) | ![Noise Reduction page](docs/screenshots/noise-spectrum.png) |
 | **Overview** | **Equalizer** |
 | ![Overview page](docs/screenshots/overview.png) | ![Equalizer page](docs/screenshots/equalizer.png) |
+| **Customize → Colors** | **Cherry Dark** |
+| ![Colors page](docs/screenshots/customize-colors.png) | ![Audio Mixer in Cherry Dark](docs/screenshots/mixer-dark.png) |
 
 ## Install
 
@@ -62,22 +64,22 @@ All you need is a Linux desktop with **PipeWire**. If you're on Arch, CachyOS, F
 
 ### The easy way: AppImage (works on any distro)
 
-**1. Download** [`Cherry-1.1.0-x86_64.AppImage`](https://github.com/gliterykitten/cherry-mix/raw/download/Cherry-1.1.0-x86_64.AppImage) (also on the [Releases](https://github.com/gliterykitten/cherry-mix/releases) page), or in a terminal:
+**1. Download** [`Cherry-1.2.0-x86_64.AppImage`](https://github.com/gliterykitten/cherry-mix/raw/download/Cherry-1.2.0-x86_64.AppImage) (also on the [Releases](https://github.com/gliterykitten/cherry-mix/releases) page), or in a terminal:
 
 ```bash
-curl -LO https://github.com/gliterykitten/cherry-mix/raw/download/Cherry-1.1.0-x86_64.AppImage
+curl -LO https://github.com/gliterykitten/cherry-mix/raw/download/Cherry-1.2.0-x86_64.AppImage
 ```
 
 **2. Make it executable:**
 
 ```bash
-chmod +x Cherry-1.1.0-x86_64.AppImage
+chmod +x Cherry-1.2.0-x86_64.AppImage
 ```
 
 **3. Add it to your app menu and start it:**
 
 ```bash
-./Cherry-1.1.0-x86_64.AppImage --install-menu-entry
+./Cherry-1.2.0-x86_64.AppImage --install-menu-entry
 ```
 
 That's it. Cherry is now in your app launcher like any other app. You can add or remove the menu entry later from inside Cherry too (**General → General → App menu**). If you ever move the AppImage somewhere else, just open it once from its new spot and the menu entry will follow.
@@ -156,11 +158,24 @@ Under **General → General → Profiles**, save your setup as a profile ("Strea
 
 ### Tips
 
-- Text too small or too big? **General → Appearance → Interface size** (100–175 %), then click **Restart Cherry**.
+- Text too small or too big? **Customize → Typography** changes it right away. **Customize → Layout → Interface size** (100–175 %) scales the whole window after a restart.
 - Double-click a slider to reset it. Click anywhere on it to jump there, and hold Shift for fine control.
 - On the Equalizer, drag a dot left and right for frequency, up and down for gain, and use the mouse wheel for width.
-- Keyboard: Ctrl+1 to Ctrl+4 pick a group, Ctrl+F searches every setting, Ctrl+Q quits.
+- Keyboard: Ctrl+1 to Ctrl+5 pick a group, Ctrl+F searches every setting, Ctrl+Q quits.
 - `cherry --page mixer` opens a page directly.
+
+### Make Cherry yours
+
+Everything about the look lives under **Customize**. Changes show up as you make them, so you can try things freely: the bar at the bottom has Undo, Redo and Reset, and nothing is kept until you click **Apply**. **Restore defaults** brings back Cherry's own look at any time.
+
+- **Typography**: a font, size and weight for body text, headings, buttons and labels. Use any font on your system, or add a `.ttf` or `.otf` file under **Your fonts**.
+- **Colors**: every colour of the window, from the accent to slider fills, meters and focus rings. Leave a colour on *Automatic* and it follows the ones it belongs with. A readability check tells you when text gets hard to read.
+- **Themes**: Cherry Blush, Cream, Rose and Dark, plus your own. Save, rename, duplicate and delete them, switch between light and dark, and share a theme as a single file (a background picture goes inside it).
+- **Backgrounds**: a solid colour, a gradient or your own picture, with fit, position, opacity, blur and a readability layer that keeps text clear.
+- **UI Appearance**, **Layout** and **Effects**: corner roundness, borders, shadows, spacing, control sizes, button and slider styles, sidebar and card widths, window and panel transparency, and animations.
+- **Presets**: one click for Compact, Roomy, Large text, Sharp, Soft, Minimal or Calm.
+
+Your themes are kept in `~/.config/bunnymix/themes`, added fonts in `~/.local/share/bunnymix/fonts`, and the look you applied in `~/.config/bunnymix/look.json`.
 
 ### Hyprland
 
@@ -176,7 +191,7 @@ windowrulev2 = opacity 0.98 0.96, class:^(cherry)$     # optional: with blur beh
 
 Closing Cherry's window (the close button, or Super+Q on Hyprland) only hides it: your mic processing and virtual devices keep running. To bring it back, click the cherry in your tray, or just open Cherry again from the app menu. To really quit, use **Quit Cherry** in the tray menu or press **Ctrl+Q** in the window.
 
-The tray icon shows up in any bar with a system tray: waybar's `tray` module, KDE Plasma, or GNOME with the AppIndicator extension. **Start with System** (in the tray menu, or **General → General → Launch at login**) starts Cherry hidden in the tray when you log in. It uses the standard autostart folder (`~/.config/autostart`), which KDE, GNOME and Hyprland with uwsm read. If Cherry doesn't start at login on Hyprland, add it to your Hyprland config's startup commands (`exec-once`), with `--minimized` after the program, for example `cherry --minimized` or `~/Cherry-1.1.0-x86_64.AppImage --minimized`.
+The tray icon shows up in any bar with a system tray: waybar's `tray` module, KDE Plasma, or GNOME with the AppIndicator extension. **Start with System** (in the tray menu, or **General → General → Launch at login**) starts Cherry hidden in the tray when you log in. It uses the standard autostart folder (`~/.config/autostart`), which KDE, GNOME and Hyprland with uwsm read. If Cherry doesn't start at login on Hyprland, add it to your Hyprland config's startup commands (`exec-once`), with `--minimized` after the program, for example `cherry --minimized` or `~/Cherry-1.2.0-x86_64.AppImage --minimized`.
 
 ### Run it without the window
 
@@ -197,13 +212,13 @@ The background engine uses whatever you set up in the window. Only one of them c
 | Moving apps between devices doesn't work | Install `wireplumber` |
 | *fusermount not found* when starting the AppImage | Install `fuse3` |
 | Cherry isn't in the app menu after `--install-menu-entry` | Some launchers only look for new apps at login. Log out and back in |
-| Text is too small or too big | **General → Appearance → Interface size**, then **Restart Cherry** |
+| Text is too small or too big | **Customize → Typography**, or **Customize → Layout → Interface size** and **Restart Cherry** |
 | The window is blank or white | Start it with `--renderer software` and set **Application → Performance → Renderer** to Automatic or Software |
 | Cherry uses a lot of memory | Check **Application → Performance → Renderer** and set it to Automatic. GPU mode loads your graphics driver, which takes a lot more memory |
 
 ## Features
 
-- **One window**: a sidebar with four groups (General, Audio, Mixer, Application) and 19 pages, searchable with Ctrl+F.
+- **One window**: a sidebar with five groups (General, Customize, Audio, Mixer, Application) and 25 pages, searchable with Ctrl+F.
 - **Virtual inputs** (`Cherry Desktop`, `Music`, `Voice Chat`) and **virtual microphones** (`Microphone`, `Stream Mic`, `Stream Desktop`).
 - **Cherry Microphone is your default input**: every app uses your processed voice without picking a device. The choice is kept across reboots, and apps go back to your real mic while Cherry isn't running. Turn it off under **Audio → Audio Devices**.
 - **Lives in the tray**: closing the window hides it and the audio keeps running. The tray menu has Show, Hide, Start with System and Quit.
@@ -213,7 +228,8 @@ The background engine uses whatever you set up in the window. Only one of them c
 - **Profiles** for different setups.
 - **Hot-plug**: devices are re-linked automatically when you unplug them and plug them back in.
 - **Live mic bar**: waveform or spectrum of your real mic signal, raw or after processing.
-- **Readable at any size**: General → Appearance → Interface size scales the whole window to 100, 125 (default), 150 or 175 %.
+- **Make it yours**: fonts, colours, themes, backgrounds, corners, spacing and sizes under **Customize**, with a live preview, undo and redo. Nothing changes for good until you click Apply.
+- **Readable at any size**: Customize → Layout → Interface size scales the whole window to 100, 125 (default), 150 or 175 %.
 - **Desktop integration**: a normal resizable window that remembers its size, native on Wayland and X11, with an app-menu entry.
 - **Headless engine** with a systemd user service.
 
