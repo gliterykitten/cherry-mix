@@ -20,7 +20,7 @@ Already have Cherry? Quit it, delete the old AppImage and run the two lines abov
 - **Tray icon** with Show Cherry, Hide Cherry, Start with System and Quit Cherry.
 - **Closing hides.** The close button (or Super+Q on Hyprland) hides Cherry and your audio keeps running. Open Cherry again from the app menu, or click the tray icon, to get the window back. Quit from the tray or with Ctrl+Q.
 - **Comes back on its own** if PipeWire or WirePlumber restarts.
-- The virtual mic that was called Chat Mic is now Cherry Microphone.
+- B1 is now Cherry Microphone and B2 is Stream Mic.
 
 ## Good to know
 
